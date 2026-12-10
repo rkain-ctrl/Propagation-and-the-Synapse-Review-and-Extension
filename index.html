@@ -417,15 +417,16 @@ function shadow(c,on,blur,dy){if(on){c.shadowColor='rgba(18,32,58,.18)';c.shadow
 function bilayer(c,path,col,w){w=w||7;c.save();c.lineJoin='round';c.lineCap='round';c.strokeStyle=col;c.lineWidth=w;c.stroke(path);c.strokeStyle='rgba(255,252,240,.92)';c.lineWidth=w-4;c.stroke(path);c.restore();}
 function vgrad(c,y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
 function rgrad(c,x,y,r,col){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,shade(col,.55));g.addColorStop(1,col);return g;}
-function label(c,s,x,y,al,col,bg,sz,wt){if(!s)return;c.save();c.font=`${wt||700} ${sz||14}px ${FONT}`;c.textAlign=al||'center';c.textBaseline='middle';
+const TB=[];window.__tb=TB;function tbox(c,x0,y0,x1,y1,t){if(c===cx&&window.__trackText)TB.push([x0,y0,x1,y1,t]);}
+function label(c,s,x,y,al,col,bg,sz,wt){if(!s)return;c.save();c.font=`${wt||700} ${sz||14}px ${FONT}`;c.textAlign=al||'center';c.textBaseline='middle';{const w=c.measureText(s).width,h=(sz||14)+(bg?8:2),x0=al==='left'?x-(bg?5:0):al==='right'?x-w-(bg?5:0):x-w/2-(bg?5:0);tbox(c,x0,y-h/2,x0+w+(bg?10:0),y+h/2,s);}
   if(bg){const w=c.measureText(s).width,h=(sz||14)+8,x0=al==='left'?x-5:al==='right'?x-w-5:x-w/2-5;c.fillStyle=bg;c.beginPath();c.roundRect(x0,y-h/2,w+10,h,6);c.fill();}
   c.fillStyle=col||css('--ink');c.fillText(s,x,y);c.restore();}
 function arrowLine(c,a,b,col,lw,dash,head){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw||2;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([]);
   if(head!==false){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=(lw||2)*3.2+4;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-h*Math.cos(an-.45),b[1]-h*Math.sin(an-.45));c.lineTo(b[0]-h*Math.cos(an+.45),b[1]-h*Math.sin(an+.45));c.closePath();c.fill();}c.restore();}
-function callout(c,txt,x,y,tx,ty,col,sz){c.save();c.font=`800 ${sz||13}px ${FONT}`;const w=c.measureText(txt).width+18,h=(sz||13)+12;x=cl(x,w/2+4,W-w/2-4);y=cl(y,h/2+2,H-h/2-2);
+function callout(c,txt,x,y,tx,ty,col,sz){c.save();c.font=`800 ${sz||13}px ${FONT}`;const w=c.measureText(txt).width+18,h=(sz||13)+12;x=cl(x,w/2+4,W-w/2-4);y=cl(y,h/2+2,H-h/2-2);tbox(c,x-w/2,y-h/2,x+w/2,y+h/2,txt);
   if(tx!=null){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();c.fillStyle=col;c.beginPath();c.arc(tx,ty,3,0,7);c.fill();}
   shadow(c,true,8,2);c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,8);c.fill();shadow(c,false);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
-function banner(c,txt,x,y,bg,fg,sz){c.save();c.font=`800 ${sz||15}px Archivo,sans-serif`;const w=c.measureText(txt).width+22;x=cl(x,w/2+4,W-w/2-4);c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-14,w,28,9);c.fill();c.fillStyle=fg||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
+function banner(c,txt,x,y,bg,fg,sz){c.save();c.font=`800 ${sz||15}px Archivo,sans-serif`;const w=c.measureText(txt).width+22;x=cl(x,w/2+4,W-w/2-4);tbox(c,x-w/2,y-14,x+w/2,y+14,txt);c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-14,w,28,9);c.fill();c.fillStyle=fg||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
 /* ions: Na⁺ orange, K⁺ purple, Ca²⁺ green, Cl⁻ blue */
 const ION={na:['#f08c00','Na⁺'],k:['#7048e8','K⁺'],ca:['#2f9e44','Ca²⁺'],cl:['#1c7ed6','Cl⁻']};
 function ion(c,type,x,y,a,big){if(a<=0)return;const [col]=ION[type],r=big?7:5;c.save();c.globalAlpha=a;c.fillStyle=rgrad(c,x,y,r,col);c.beginPath();c.arc(x,y,r,0,7);c.fill();
@@ -507,8 +508,8 @@ function siteV(d){if(d<-1)return -70;if(d<0)return -70+15*Math.pow(1+d,1.6);retu
 function siteState(d){if(d<-1)return 'rest';if(d<0)return 'rise';const u=d/LD;return u<U_ABS0?'fire':u<U_ABS1?'abs':u<1?'rel':'rest';}
 const SC={rest:['#d6e6fa','#4a6fa5','resting'],rise:['#ffe2b8','#c76a12','reaching threshold'],fire:['#ff9b8f','#c92a2a','firing: Na⁺ in'],abs:['#cbc1e6','#5f4a9e','absolute refractory'],rel:['#e9e3f6','#8a77c0','relative refractory']};
 const PCL=[
- {ph:'Overview',t:'How does the AP travel down the axon?',dur:5,mode:'two',c:'An action potential (AP) starts at the axon hillock. To deliver its message, it has to travel the whole length of the axon. Some axons have no myelin (top). Others are wrapped in myelin (bottom).',link:'The graph below is the AP graph you already know. Each patch of membrane goes through it when it fires.'},
- {ph:'Review · Refractory periods',t:'Refractory periods: APs can’t overlap',dur:6,mode:'one',c:'One AP moving down an axon, cut into 6 patches. Patch 5 is firing (Na⁺ in). Patch 4 can’t fire: its Na⁺ channels are inactive (absolute refractory). Patches 1–3 are hyperpolarized by slow K⁺ channels (relative refractory).',link:'Each dot shows where that patch is on the AP graph.'},
+ {ph:'Overview',t:'How does the AP travel down the axon?',dur:5,mode:'two',c:'An action potential (AP) starts at the axon hillock and has to travel the whole axon. Top: an axon with no myelin. Bottom: an axon wrapped in myelin.',link:'The graph below is the AP graph you know. Each patch goes through it when it fires.'},
+ {ph:'Review · Refractory periods',t:'Refractory periods: APs can’t overlap',dur:6,mode:'one',c:'One AP moving down 6 patches of axon. Patch 5 is firing (Na⁺ in). Patch 4’s Na⁺ channels are inactive (absolute refractory). Patches 1–3 are hyperpolarized (relative refractory).',link:'The dots show where each patch is on the AP graph.'},
  {ph:'Continuous propagation',t:'Patch 1 reaches threshold and fires',dur:7,mode:'one',c:'Patch 1, next to the hillock, reaches −55 mV. Its voltage-gated Na⁺ channels open, Na⁺ rushes in, and the inside flips from − to +.',link:'This is a local depolarization. Watch dot 1 climb the AP graph.'},
  {ph:'Continuous propagation',t:'The charge spreads to patch 2',dur:7,mode:'one',c:'The Na⁺ that rushed in spreads along the inside of the axon to patch 2, making it less negative. When patch 2 reaches −55 mV (threshold), its own Na⁺ channels open.',link:'Watch dot 2 climb toward threshold.'},
  {ph:'Continuous propagation',t:'Patch after patch: the AP travels',dur:11,mode:'one',c:'Each patch fires a full-size AP, which brings the next patch to threshold, like a row of dominoes. Every patch fires, one after another, all the way down the axon.',link:'This is continuous propagation. Watch the dots ride the AP graph one after another.'},
@@ -529,7 +530,7 @@ function pFront(i,q){switch(i){
   case 8:return lin(q,.04,.9)*(12+LD);
   case 9:return 12+LD;
   default:return null;}}
-function pg(mode){const x0=Math.max(112,W*.15),x1=W-18;if(mode==='two'){const th=cl(H*.14,36,58);return{x0,x1,th,ys:[H*.3,H*.72]};}const th=cl(H*.26,70,130);return{x0,x1,th,ys:[H*.43]};}
+function pg(mode){const x0=Math.max(112,W*.15),x1=W-18;if(mode==='two'){const th=cl(H*.14,36,58);return{x0,x1,th,ys:[H*.3,H*.72]};}const th=cl(Math.min(H*.34,W*.15),80,150);return{x0,x1,th,ys:[H*.44]};}
 function sites(g,n,my){const {x0,x1}=g;if(!my){const pw=(x1-x0)/n;return Array.from({length:n},(_,k)=>({a:x0+k*pw,b:x0+(k+1)*pw,c:x0+(k+.5)*pw}));}
   const nw=cl((x1-x0)*.07,22,44),sp=(x1-x0-nw)/(n-1);return Array.from({length:n},(_,k)=>{const c=x0+nw/2+k*sp;return{a:c-nw/2,b:c+nw/2,c};});}
 function cellBody(g,y,th,dim){const {x0}=g,r=Math.min(th*.62,(x0-20)/2.3),cxs=x0-16-r;cx.save();cx.globalAlpha=dim;
@@ -537,12 +538,12 @@ function cellBody(g,y,th,dim){const {x0}=g,r=Math.min(th*.62,(x0-20)/2.3),cxs=x0
   shadow(cx,true);cx.fillStyle=rgrad(cx,cxs,y,r*1.3,'#cdb6ee');cx.beginPath();cx.arc(cxs,y,r,0,7);cx.fill();shadow(cx,false);cx.strokeStyle='#7a5aa6';cx.lineWidth=2.5;cx.stroke();cx.fillStyle='#d8c6f1';cx.fill(cone);
   cx.beginPath();cx.moveTo(cxs+r*.7,y-r*.7);cx.bezierCurveTo(x0-10,y-th*.55,x0-6,y-th/2,x0+1,y-th/2);cx.moveTo(cxs+r*.7,y+r*.7);cx.bezierCurveTo(x0-10,y+th*.55,x0-6,y+th/2,x0+1,y+th/2);cx.stroke();
   cx.fillStyle=rgrad(cx,cxs-3,y,r*.32,'#8a68c0');cx.beginPath();cx.arc(cxs-3,y,r*.32,0,7);cx.fill();cx.restore();
-  label(cx,'hillock',x0-8,y+th/2+14,'center',css('--soft'),null,11,700);}
+  label(cx,'cell body',cxs,y+r+12,'center',css('--soft'),null,11,700);}
 function gate(x,y,dir,kind,state,big){ /* dir: +1 drawn on the bottom membrane, -1 on the top. kind 'na' or 'k'. state 0 closed, 1 open, 2 inactive */
   const col=kind==='na'?'#f08c00':'#7048e8',w=big?7:5,h=big?18:12,gap=state===1?(big?6:4):1.5;cx.save();if(state===0)cx.globalAlpha*=.4;
   for(const s of [-1,1]){cx.fillStyle=vgrad(cx,y-h/2,y+h/2,shade(col,state===0?.65:.35),state===0?shade(col,.4):col);cx.strokeStyle=shade(col,-.3);cx.lineWidth=1;cx.beginPath();cx.roundRect(x+(s<0?-gap-w:gap),y-h/2,w,h,3);cx.fill();cx.stroke();}
   if(state===2){cx.fillStyle='#c92a2a';cx.beginPath();cx.arc(x,y-dir*(h/2+1),big?4.5:3.5,0,7);cx.fill();}
-  if(state===1&&big){const y0=kind==='na'?y-dir*(h/2+16):y-dir*2,y1=kind==='na'?y+dir*4:y+dir*(h/2+18);arrowLine(cx,[x,y0],[x,y1],col,2.5);label(cx,kind==='na'?'Na⁺':'K⁺',x+(kind==='na'?-15:15),mix(y0,y1,.4),'center',col,null,11,800);}
+  if(state===1&&big){/* dir points outward: Na⁺ arrow runs from outside to inside, K⁺ from inside to outside */const out=y+dir*(h/2+18),inn=y-dir*6,y0=kind==='na'?out:inn,y1=kind==='na'?inn:out;arrowLine(cx,[x,y0],[x,y1],col,2.5);label(cx,kind==='na'?'Na⁺':'K⁺',x-15,y+dir*(h/2+10),'center',col,null,11,800);}
   cx.restore();}
 /* draw one axon: patches (no myelin) or nodes (myelin), each coloured by its state */
 function axon(g,y,th,n,my,F,dim,o){o=o||{};const {x0,x1}=g,S=sites(g,n,my),big=!o.small;
@@ -551,7 +552,7 @@ function axon(g,y,th,n,my,F,dim,o){o=o||{};const {x0,x1}=g,S=sites(g,n,my),big=!
   S.forEach((s,k)=>{const d=F==null?-9:F-k,st=siteState(d),v=siteV(d),[fc,lc]=SC[st];cx.fillStyle=fc;cx.fillRect(s.a+(my?0:1),y-th/2+3,s.b-s.a-(my?0:2),th-6);
     if(st==='fire'){const gl=cx.createRadialGradient(s.c,y,2,s.c,y,th*.7);gl.addColorStop(0,'rgba(255,80,60,.35)');gl.addColorStop(1,'rgba(255,80,60,0)');cx.fillStyle=gl;cx.fillRect(s.a,y-th/2,s.b-s.a,th);}
     if(!my&&k>0){cx.strokeStyle='rgba(91,100,114,.35)';cx.setLineDash([4,4]);cx.lineWidth=1;cx.beginPath();cx.moveTo(s.a,y-th/2+4);cx.lineTo(s.a,y+th/2-4);cx.stroke();cx.setLineDash([]);}
-    cx.font=`800 ${big?28:18}px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=v>0?'#c92a2a':'#1c64c4';cx.fillText(v>0?'+':'−',s.c,y+(big?4:0));
+    cx.font=`800 ${big?28:18}px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=v>0?'#c92a2a':'#1c64c4';cx.fillText(v>0?'+':'−',s.c,y+(big?2:0));
     if(big){label(cx,(my?'node ':'patch ')+(k+1),s.c,y+th/2-13,'center',lc,null,11,800);label(cx,`${Math.round(v)} mV`,s.c,y-th/2+24,'center',v>-55?'#c92a2a':css('--ink'),rgba(css('--bg'),.8),12,800);}
     else label(cx,String(k+1),s.c,y+th/2-9,'center',lc,null,10,800);});
   const mem=new Path2D();mem.moveTo(x0,y-th/2);mem.lineTo(x1,y-th/2);mem.moveTo(x0,y+th/2);mem.lineTo(x1,y+th/2);bilayer(cx,mem,'#7b8494',6);
@@ -563,9 +564,9 @@ function axon(g,y,th,n,my,F,dim,o){o=o||{};const {x0,x1}=g,S=sites(g,n,my),big=!
     gate(nx,y-th/2,-1,'na',na,true);gate(kx,y+th/2,1,'k',kk,true);});}
   cx.restore();return S;}
 /* arrows inside the axon showing charge spreading from a firing patch */
-function spreadArrow(S,y,from,to,ok,a){const s=S[from].c,e=S[to].c,dir=Math.sign(e-s),x0=s+dir*14,x1=e-dir*14,col=ok?'#e8590c':'#868e96',yy=y+22;cx.save();cx.globalAlpha=a;arrowLine(cx,[x0,yy],[x1,yy],col,3.5);
+function spreadArrow(S,y,from,to,ok,a){const s=S[from].c,e=S[to].c,dir=Math.sign(e-s),x0=s+dir*14,x1=e-dir*14,col=ok?'#e8590c':'#868e96',yy=y+28;cx.save();cx.globalAlpha=a;arrowLine(cx,[x0,yy],[x1,yy],col,3.5);
   if(!ok){cx.strokeStyle='#c92a2a';cx.lineWidth=3.5;const xm=mix(x0,x1,.55);cx.beginPath();cx.moveTo(xm-7,yy-7);cx.lineTo(xm+7,yy+7);cx.moveTo(xm+7,yy-7);cx.lineTo(xm-7,yy+7);cx.stroke();}cx.restore();}
-function legend(keys){let x=12;const y=H-16;cx.save();cx.font=`700 11px ${FONT}`;for(const k of keys){const [fc,lc,t]=SC[k],w=cx.measureText(t).width+26;cx.fillStyle=fc;cx.strokeStyle=lc;cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x,y-8,14,14,3);cx.fill();cx.stroke();cx.fillStyle=css('--ink');cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x+19,y);x+=w+8;}cx.restore();}
+function legend(keys){let x=12;const y=H-16;cx.save();cx.font=`700 11px ${FONT}`;for(const k of keys){const [fc,lc,t]=SC[k],w=cx.measureText(t).width+26;tbox(cx,x,y-8,x+w,y+8,t);cx.fillStyle=fc;cx.strokeStyle=lc;cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x,y-8,14,14,3);cx.fill();cx.stroke();cx.fillStyle=css('--ink');cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x+19,y);x+=w+8;}cx.restore();}
 function drawProp(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const P=PCL[i],g=pg(P.mode),F=pFront(i,q);
   if(P.mode==='two'){const [yT,yB]=g.ys,th=g.th,FF=i===0?null:F;
     label(cx,'No myelin: continuous',12,yT-th/2-22,'left',css('--ink'),null,14,800);label(cx,'Myelin: saltatory',12,yB-th/2-34,'left',css('--ink'),null,14,800);
@@ -577,9 +578,9 @@ function drawProp(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
       else{callout(cx,'every patch fires (12) → slower',g.x1-120,yT-th/2-22,null,null,'#5b6472',13);callout(cx,'only the nodes fire (4) → faster',g.x1-120,yB-th/2-34,null,null,'#e8590c',13);}}
     legend(['rest','rise','fire','abs','rel']);return;}
   const y=g.ys[0],th=g.th,my=P.mode==='my',n=my?4:6;
-  label(cx,my?'Myelin: saltatory propagation':'No myelin: continuous propagation',12,16,'left',css('--ink'),null,14,800);
+  label(cx,my?'Myelin: saltatory propagation':'No myelin: continuous propagation',12,H-40,'left',css('--ink'),null,14,800);
   cellBody(g,y,th,1);const S=axon(g,y,th,n,my,F,1,{chan:true});
-  const top=y-th/2-34;
+  const top=y-th/2-50;
   if(i===2&&q>.5)callout(cx,'Na⁺ rushes in: inside turns +',S[0].c+130,top,S[0].c,y-th/2-4,'#c92a2a');
   if(i===2&&q<=.5)callout(cx,'reaching threshold (−55 mV)',S[0].c+130,top,S[0].c,y-th/2-4,'#c76a12');
   if(i===3){spreadArrow(S,y,0,1,true,seg(q,.05,.25));if(q<=.8&&q>.1)callout(cx,'+ charge spreads to patch 2',S[1].c+150,top,mix(S[0].c,S[1].c,.5),y+16,'#e8590c');if(q>.8)callout(cx,'patch 2 hits −55 mV: it fires next',S[1].c+150,top,S[1].c,y-th/2-4,'#c92a2a');}
@@ -626,7 +627,7 @@ const YCL=[
  {ph:'Action · IPSP',t:'Action: inhibitory, the target hyperpolarizes (IPSP)',dur:7,c:'At an inhibitory synapse, a different NT opens channels that let Cl⁻ in. The target hyperpolarizes: an IPSP (inhibitory postsynaptic potential).',link:'Different NT and receptor → a different response.'},
  {ph:'Removal · broken down',t:'Removal: AChE splits ACh',dur:8,c:'The signal has to end. The enzyme AChE splits ACh in the cleft, the receptors close, and the target returns to rest.',link:'One piece (choline) goes back into the terminal to make new ACh.'},
  {ph:'Removal · reuptake',t:'Removal: reuptake, NT goes back into the terminal',dur:7,c:'Many other NTs aren’t split. Instead, transport proteins carry them back into the axon terminal. That is reuptake.',link:'Either way, clearing the cleft ends the signal.'},
- {ph:'Recap',t:'Release → Action → Removal',dur:8,c:'RELEASE: the AP opens Ca²⁺ channels, and vesicles release NT by exocytosis. ACTION: the NT binds receptors, causing an EPSP or an IPSP. REMOVAL: the NT is broken down (AChE) or reabsorbed (reuptake).',link:'Next: tab 3, where neuron B adds up its EPSPs and IPSPs.'}];
+ {ph:'Recap',t:'Release → Action → Removal',dur:8,c:'RELEASE: Ca²⁺ rushes in, and NT is released by exocytosis. ACTION: NT binds receptors, causing an EPSP or IPSP. REMOVAL: NT is broken down (AChE) or reabsorbed (reuptake).',link:'Next: tab 3, where neuron B adds up its EPSPs and IPSPs.'}];
 const yCa=(i,q)=>i<2?0:i===2?10*seg(q,.2,.8):i<8?10:i===8?10*(1-lin(q,0,.6)):i===10?10:0;
 const yNT=(i,q)=>i<3?0:i===3?24*seg(q,.55,.9):i<8?24:i===8?24*(1-lin(q,.25,.9)):i===9?24*(1-lin(q,.1,.92)):24;
 const yRec=(i,q)=>i===5?Math.round(4*seg(q,.4,.75)):i===6||i===7||i===10?4:i===8?Math.round(4*(1-seg(q,.1,.35))):0;
@@ -784,7 +785,7 @@ function drawSum(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
     cx.save();cx.globalAlpha=a;const gr=cx.createRadialGradient(p[0],p[1],1,p[0],p[1],rad*1.6);gr.addColorStop(0,col);gr.addColorStop(1,rgba(col.startsWith('#')?hexRgb(col):col,0));cx.fillStyle=gr;cx.beginPath();cx.arc(p[0],p[1],rad*1.6,0,7);cx.fill();cx.restore();}
   /* AP down the axon */
   const sa=N.t-N.tA;if(sa>=0&&sa<.9){const x=mix(hx,W+30,sa/.9);const gr=cx.createRadialGradient(x,sy,1,x,sy,26);gr.addColorStop(0,'rgba(255,70,60,.95)');gr.addColorStop(1,'rgba(255,70,60,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(x,sy,26,0,7);cx.fill();banner(cx,'AP fires! →',Math.min(W-60,hx+70),sy-36,'#c92a2a');}
-  label(cx,'axon hillock',hx-4,sy+r*.55+14,'center',ink,rgba(css('--bg'),.85),12,700);label(cx,`${Math.round(N.v)} mV`,hx-4,sy+r*.55+32,'center',N.v>=-55?'#c92a2a':ink,rgba(css('--bg'),.85),13,800);
+  label(cx,'axon hillock',hx-4,sy+r*.55+14,'center',ink,rgba(css('--bg'),.85),12,700);label(cx,`${Math.round(N.v)} mV`,hx-4,sy+r*.55+36,'center',N.v>=-55?'#c92a2a':ink,rgba(css('--bg'),.85),13,800);
   label(cx,'neuron B',sx,sy-r-12,'center',css('--soft'),null,12,700);
   if(i===0||i===7){label(cx,'excitatory → EPSPs',G.K.E1[0]+28,G.K.E1[1]-4,'left','#1f8a4c',rgba(css('--bg'),.85),12,700);label(cx,'inhibitory → IPSPs',G.K.I1[0]-28,G.K.I1[1],'right','#c92a2a',rgba(css('--bg'),.85),12,700);}
   if(i===6){banner(cx,'EPSP + EPSP → AP',W*.3,H*.36,'#1f8a4c');banner(cx,'EPSP + EPSP + IPSP → no AP',W*.3,H*.64,'#c92a2a');}}
@@ -924,7 +925,7 @@ const EXT=[
    {q:'With AChE blocked, what happens at the muscle after a single AP?',o:['ACh keeps binding, so the muscle keeps getting stimulated','No ACh is released, so the muscle goes limp','The ACh is reabsorbed whole by the terminal instead','The muscle gets an IPSP instead of an EPSP'],x:'A removal problem. ACh is released normally, but nothing clears it (Figure 4). It keeps binding receptors, so the muscle cell keeps depolarizing. Poisoning causes twitching and spasms, and eventually the muscles stop responding.',go:['Y',8],tp:'rem',sl:3},
    {q:'Organophosphate poisoning is more like which disease from class?',o:['Tetanus: both cause too much stimulation of muscles','Botulism: both stop ACh from being released','MS: both damage the myelin on motor neurons','Neither one: AChE only works inside the brain'],x:'Both lead to overstimulated muscles and spasms, though for different reasons: tetanus removes IPSPs to motor neurons, while organophosphates leave ACh in the cleft.',go:['Y',8],tp:'dis',sl:4},
    {q:'An SSRI blocks the reuptake of serotonin. What happens in those synapses?',o:['Serotonin stays in the cleft longer, so its signal lasts longer','Serotonin is broken down by AChE instead of being taken back','Less serotonin is released by exocytosis from the terminal','Serotonin can no longer bind to any of its receptors'],x:'Reuptake is how serotonin is cleared. Block it, and serotonin stays in the cleft longer and keeps binding its receptors.',go:['Y',9],tp:'rem',sl:3},
-   {q:'Which drug could reduce the muscle symptoms of an AChE inhibitor?',o:['One that partly blocks ACh receptors on the muscle','One that makes the terminal produce more ACh','One that adds more AChE inhibitor to the cleft','One that adds extra myelin to the motor axons'],x:'If ACh can’t be cleared, blocking some of the receptors it binds reduces how much it can stimulate the target. That is the idea behind atropine, a drug used for this kind of poisoning.',go:['Y',5],tp:'post',sl:4}]},
+   {q:'In principle, which drug would reduce the overstimulation caused by an AChE inhibitor?',o:['One that partly blocks the target’s ACh receptors','One that makes the terminal produce more ACh','One that adds more AChE inhibitor to the cleft','One that adds extra myelin to the motor axons'],x:'If ACh can’t be cleared, blocking some of the receptors it binds reduces how much it can stimulate the target. Doctors use this idea: atropine blocks one type of ACh receptor (on glands, the heart and smooth muscle) and eases many symptoms of this poisoning.',go:['Y',5],tp:'post',sl:4}]},
  {short:'Case 5 · Mystery toxins',kick:'CASE 5 · TOXIN DETECTIVE',title:'Three mystery toxins',mystery:true,
   brief:`<p><b>Background.</b> A lab tested three unknown natural toxins on a frog’s nerve and muscle, which work like ours. Each toxin was added on its own, then the nerve was stimulated. Botulinum toxin was tested too, for comparison.</p>
    <p><b>Your task.</b> Use the table to work out <b>where</b> in the chain each toxin acts. Some questions ask you to tap the spot on the diagram.</p>`,fig:MYST,figcap:'Table. What was measured with each toxin. Simplified results, based on real toxins.',
@@ -1187,6 +1188,7 @@ function frame(now){if(now-(frame.l||0)>500){fno++;frame.l=now;}
   const s=steps()[idx];
   if(playing&&!window.__freeze){if(s.sand){sbStep(dt*rate);const a=$('apn');if(a)a.textContent='APs fired: '+SB.aps;const ch=$('chal'),h=chalHTML();if(ch&&ch.dataset.h!==h){ch.dataset.h=h;ch.innerHTML=h;}}else{q+=dt*rate/s.dur;if(q>=1){q=1;if($('hold').checked||idx===steps().length-1)playing=false;else{idx++;q=0;stepUI();predCheck();}}}}
   const b=$('steps').querySelector('.st.on i');if(b)b.style.width=(s.sand?100:q*100)+'%';
+  if(window.__trackText)window.__tb.length=0;
   if(scene==='P'){drawProp(idx,q,T);drawEnP(idx,q);}else if(scene==='Y')drawSyn(idx,q,T);else{drawSum(idx,q,T);drawEnU(idx,q);}
   sideUI();syncPlay();requestAnimationFrame(frame);}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
