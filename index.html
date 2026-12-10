@@ -459,7 +459,9 @@ function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. 
   /* neuron A: axon, myelin, terminal */
   s+=`<path d="M${P(178,250)} L${P(588,250)}" stroke="#7a5aa6" stroke-width="${10*k}" stroke-linecap="round"/><path d="M${P(178,250)} L${P(588,250)}" stroke="#ead9f7" stroke-width="${6*k}" stroke-linecap="round"/>`;
   for(let j=0;j<6;j++){const x=198+j*64;s+=`<rect x="${X(x)}" y="${Y(237)}" width="${52*k}" height="${26*k}" rx="${13*k}" fill="url(#${id}gM)" stroke="#c4a86c" stroke-width="${1.6*k}" filter="url(#${id}sh)"/>`;}
-  for(const [x,y] of [[622,194],[628,250],[622,306]]){s+=`<path d="M${P(586,250)} Q${P(604,250)} ${P(x-6,y)}" stroke="#7a5aa6" stroke-width="${7*k}" fill="none" stroke-linecap="round"/><path d="M${P(586,250)} Q${P(604,250)} ${P(x-6,y)}" stroke="#ead9f7" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/>`;}
+  /* telodendria: one merged shape (all outlines first, then all fills) so the branches split cleanly with no crossing lines */
+  {const tb=[[622,194],[628,250],[622,306]].map(([x,y])=>`M${P(580,250)} C${P(600,250)} ${P(606,y)} ${P(x-8,y)}`);
+    s+=tb.map(d=>`<path d="${d}" stroke="#7a5aa6" stroke-width="${7*k}" fill="none" stroke-linecap="round"/>`).join('')+tb.map(d=>`<path d="${d}" stroke="#ead9f7" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/>`).join('');}
   s+=[[622,194],[628,250],[622,306]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${9*k}" fill="url(#${id}gT)" stroke="#a88c4a" stroke-width="${2*k}"/>`).join('');
   soma(A,34,'#d9c8f2','#7a5aa6','#9a7bc9',168,180);
   /* neuron B: axon */
@@ -475,13 +477,13 @@ function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. 
    <g id="hiU"><circle cx="750" cy="252" r="62" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
    <rect id="zP" x="320" y="240" width="40" height="20" fill="none"/><rect id="zY" x="618" y="240" width="22" height="20" fill="none"/><rect id="zU" x="738" y="240" width="30" height="24" fill="none"/>
    <g font-family="Atkinson Hyperlegible,sans-serif" font-size="15" fill="#1d2a44">
-    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L70 181"/><path d="M168 178 L128 232"/><path d="M175 330 L168 252"/><path d="M290 150 L232 242"/><path d="M384 380 L384 260"/><path d="M630 130 L620 184"/><path d="M790 400 L796 253"/><path d="M790 140 L762 222"/></g>
+    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L70 181"/><path d="M168 178 L128 232"/><path d="M175 330 L168 252"/><path d="M290 150 L232 242"/><path d="M384 380 L384 260"/><path d="M630 130 L620 184"/><path d="M560 352 L606 298"/><path d="M790 400 L796 253"/><path d="M790 140 L762 222"/></g>
     <text x="30" y="132" font-weight="700">Dendrites</text>
     <text x="150" y="170" font-weight="700">Cell body</text>
     <text x="130" y="350" font-weight="700">Axon hillock</text><text x="130" y="368" font-size="13" fill="#4a5568">APs start here (−55 mV)</text>
     <text x="250" y="120" font-weight="700">Myelin sheath</text><text x="250" y="138" font-size="13" fill="#4a5568">insulates the axon</text>
     <circle cx="384" cy="250" r="8" fill="none" stroke="#1d2a44" stroke-width="2"/><text x="330" y="400" font-weight="700">Node of Ranvier</text><text x="330" y="418" font-size="13" fill="#4a5568">gaps where ions can cross</text>
-    <text x="560" y="100" font-weight="700">Synapse</text><text x="560" y="118" font-size="13" fill="#4a5568">axon terminal → neuron B</text>
+    <text x="560" y="100" font-weight="700">Synapse</text><text x="500" y="372" font-weight="700">Telodendria</text><text x="500" y="390" font-size="13" fill="#4a5568">axon terminal branches</text><text x="560" y="118" font-size="13" fill="#4a5568">axon terminal → neuron B</text>
     <text x="770" y="112" font-weight="700">Neuron B</text><text x="770" y="130" font-size="13" fill="#4a5568">adds up its inputs</text>
     <text x="736" y="422" font-weight="700">B’s axon hillock</text>
     <path d="M200 470 L560 470" stroke="#c92a2a" stroke-width="3" fill="none"/><path d="M560 470 l-12 -7 v14z" fill="#c92a2a"/><text x="380" y="460" text-anchor="middle" font-size="13" font-weight="700" fill="#c92a2a">the AP travels one way: hillock → terminal</text>
