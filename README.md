@@ -8,10 +8,10 @@ The whole tool is one self-contained file, `index.html`. It needs nothing instal
 
 | Tab | What students do |
 |---|---|
-| **1 Propagation** | One axon at a time, cut into numbered patches colored by state (resting, reaching threshold, firing, absolute or relative refractory). Under the drawing is the familiar AP graph, with a numbered dot showing where each patch is on it right now. Continuous propagation, why the AP can't go backward, myelin and nodes, then a race: 12 patches vs. 4 nodes over the same length of axon. |
+| **1 Propagation** | One axon at a time, cut into numbered segments colored by state (resting, reaching threshold, firing, absolute or relative refractory). Under the drawing is the familiar AP graph, with a numbered dot showing where each segment is on it right now. Continuous propagation, why the AP can't go backward, myelin and nodes, then a race: 12 segments vs. 4 nodes over the same length of axon. |
 | **2 Synapse** | Built around three themes, Release → Action → Removal, shown in a theme bar, colored zones and a three-part checklist. Electrical synapse (gap junctions), then a chemical synapse step by step: Ca²⁺ influx, exocytosis, diffusion, receptor binding, EPSP vs. IPSP, and NT removal by AChE and by reuptake. A meter shows the target cell's membrane potential. |
 | **3 Summation** | Neuron B's dendrites receive EPSPs and IPSPs that shrink as they travel. A live graph of the axon hillock shows one EPSP, temporal and spatial summation, and inhibition cancelling excitation. The last step is a **sandbox**: students tap synapses to fire them and complete three challenges that tick off automatically. |
-| **4 Review** | 24 multiple-choice questions plus an ordering question on the chemical synapse. Each answer is explained, with a "See it in the model" link. |
+| **4 Review** | 25 multiple-choice questions plus an ordering question on the chemical synapse. Each answer is explained, with a "See it in the model" link. |
 | **5 Extension** | Six cases: botulism, tetanus, multiple sclerosis, AChE inhibitors and reuptake blockers, **Mystery toxins** (tetrodotoxin, curare, black widow venom, with tap-the-diagram questions), and **Two waves of pain** (an interactive race of fast myelinated vs. slow unmyelinated pain fibers, with timing calculations). |
 
 **Other features:**
