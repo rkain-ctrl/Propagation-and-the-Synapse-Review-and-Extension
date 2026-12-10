@@ -476,7 +476,7 @@ function neuronSVG(k,ox,oy,lab){ /* two neurons: A sends, B receives; returns sv
 function pgeo(){const L=Math.max(54,W*.07),R=W-16,th=cl(H*.1,28,46),sp=(R-L)/6;
   return{L,R,th,sp,yT:H*.25,yB:H*.74,Lt:sp*2.3,nodes:[0,1,2,3,4,5,6].map(j=>L+j*sp)};}
 const PCL=[
- {ph:'Overview',t:'From the hillock to the terminal',dur:5,c:'An AP starts at the axon hillock. To deliver its message, it has to travel the whole length of the axon. Top: an axon with no myelin. Bottom: an axon with myelin.',link:'An AP is all-or-none: it stays full size the whole way.'},
+ {ph:'Overview',t:'From the hillock to the terminal',dur:5,c:'An action potential (AP) starts at the axon hillock. To deliver its message, it has to travel the whole length of the axon. Top: an axon with no myelin. Bottom: an axon with myelin.',link:'An AP is all-or-none: it stays full size the whole way.'},
  {ph:'Review · Refractory periods',t:'Refractory periods: APs can’t overlap',dur:7,c:'A snapshot of one AP moving right. At its front, Na⁺ rushes in. Just behind, Na⁺ channels are inactive (absolute refractory). Farther back, slow K⁺ channels leave it hyperpolarized (relative refractory).',link:'The graph shows the voltage at each spot right now.'},
  {ph:'Continuous propagation',t:'Na⁺ channels open: local depolarization',dur:6,c:'At the first patch of axon, voltage-gated Na⁺ channels open. Na⁺ rushes in, and the inside of that patch flips from − to +.',link:'This is a local depolarization.'},
  {ph:'Continuous propagation',t:'Depolarization spreads to the next patch',dur:7,c:'The Na⁺ that came in spreads along the inside of the axon to the next patch. That patch rises toward −55 mV.',link:'At −55 mV (threshold), the next patch’s Na⁺ channels open.'},
@@ -547,9 +547,9 @@ function watchDot(g,F,spread,a){const x=g.L+(g.R-g.L)*P_WATCH,y=g.yT,v=vTop(x,F,
 }
 function drawProp(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const g=pgeo(),st=pState(i,q),{L,R,th,yT,yB}=g;
   const topOnly=i>=1&&i<=5,botOnly=i===6||i===7,dT=botOnly?.28:1,dB=topOnly?0:1;
-  label(cx,'No myelin: continuous propagation',L-30,yT-th/2-34,'left',css('--ink'),null,14,800);
+  label(cx,'No myelin: continuous propagation',L-30,Math.max(12,yT-th/2-62),'left',css('--ink'),null,14,800);
   drawTopAxon(g,st.F,st.spread,t,dT,{spreadArrows:i===3?seg(q,.05,.3):i===5?1:0,both:i===5});
-  if(dB>0){label(cx,'Myelin: saltatory propagation',L-30,yB-th/2-52,'left',css('--ink'),null,14,800);drawBotAxon(g,i===6?null:st.S,t,dB,i===6||i===7);}
+  if(dB>0){label(cx,'Myelin: saltatory propagation',L-30,yB-th/2-62,'left',css('--ink'),null,14,800);drawBotAxon(g,i===6?null:st.S,t,dB,i===6);}
   if(topOnly)profile(g,st.F,st.spread,yT+th/2+68,H-26,1,i===1||i===5);
   if(i>=1&&i<=4)watchDot(g,st.F,st.spread,1);
   const top=yT-th/2-34;
@@ -654,11 +654,11 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   const L=(s,x,y,al,col)=>label(cx,s,x,y,al||'center',col||ink,rgba(css('--bg'),.85),12,700);
   if(i===0||i===10){L('axon terminal (presynaptic)',mid,top+H*.04);L('synaptic cleft',G.sx0+6,(yb+yp)/2,'left');L('target cell (postsynaptic)',mid,H-14);}
   if(i===2)L('voltage-gated Ca²⁺ channel',G.CA[0],yb+22,'center','#2b7a3b');
-  if(i===2)L('vesicles of ACh',G.V0[4][0],G.V0[4][1]+vr+12);
+  if(i===2)L('vesicles of ACh',G.V0[1][0],G.V0[1][1]-vr-12);
   const CO=(s,x,y,tx,ty,col)=>callout(cx,s,x,y,tx,ty,col,14);
   if(i===2&&q>.25)CO('Ca²⁺ rushes in',G.CA[1]-20,yb-56,G.CA[1],yb-6,'#2b8a3e');
   if(i===3&&q>.5)CO('vesicles fuse → NT released',mid,yb-60,G.FX[1][0],yb-4,'#ae3ec9');
-  if(i===4)CO('NT diffuses across the cleft',mid,(yb+yp)/2,null,null,'#d6336c');
+  if(i===4)CO('NT diffuses across the cleft ↓',mid,top+H*.03,null,null,'#d6336c');
   if(i===5&&q>.4)CO('NT binds → channels open',G.RX[1],yp+44,G.RX[1],yp+10,'#5c940d');
   if(i===6)L('ACh receptors (channels)',G.RX[0],yp+28,'center','#4a7a0c');
   if(i===7){CO('Cl⁻ in → IPSP (more negative)',mid,yp+50,G.RX[2],yp+16,'#364fc7');banner(cx,'A different, inhibitory synapse',mid,top+H*.03,'#5f3dc4');}
@@ -738,14 +738,15 @@ function drawSum(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   if(i===0||i===7){label(cx,'excitatory → EPSPs',G.K.E1[0]+28,G.K.E1[1]-4,'left','#1f8a4c',rgba(css('--bg'),.85),12,700);label(cx,'inhibitory → IPSPs',G.K.I1[0]-28,G.K.I1[1],'right','#c92a2a',rgba(css('--bg'),.85),12,700);}
   if(i===6){banner(cx,'EPSP + EPSP → AP',W*.3,H*.36,'#1f8a4c');banner(cx,'EPSP + EPSP + IPSP → no AP',W*.3,H*.64,'#c92a2a');}}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return `rgb(${n>>16},${(n>>8)&255},${n&255})`;}
-function drawEnU(i,q){ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,EW,EH);const x0=46,x1=EW-10,y0=8,y1=EH-14,vy=v=>mix(y1,y0,(v+85)/120),soft=css('--soft');
+function drawEnU(i,q){ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,EW,EH);const x0=46,x1=EW-10,y0=8,y1=EH-14,yb=mix(y1,y0,.8),vy=v=>v<=-45?mix(y1,yb,(v+85)/40):mix(yb,y0,cl((v+45)/80)),soft=css('--soft');
   let T0,T1,pts=[],evs;if(UCL[i].sand){T1=Math.max(6,SB.t);T0=T1-6;pts=SB.hist;evs=SB.ev;}else{const tr=uTrace(i),tn=q*UCL[i].dur;T0=0;T1=Math.min(UCL[i].dur,6);evs=UCL[i].ev.filter(e=>e.t<=tn);for(let k=0;k*tr.dt<=tn&&k<tr.v.length;k+=2)pts.push([k*tr.dt,tr.v[k]]);}
   const tx=t=>mix(x0,x1,(t-T0)/(T1-T0));
   ex.font=`700 11px ${FONT}`;ex.textBaseline='middle';
-  for(const [v,s,col,dash] of [[-55,'−55','#c92a2a',[5,4]],[-70,'−70',soft,[2,3]],[30,'+30',soft,[2,3]]]){ex.strokeStyle=col;ex.setLineDash(dash);ex.lineWidth=1.2;ex.beginPath();ex.moveTo(x0,vy(v));ex.lineTo(x1,vy(v));ex.stroke();ex.fillStyle=col;ex.textAlign='right';ex.fillText(s,x0-5,vy(v));}ex.setLineDash([]);
-  ex.textAlign='right';ex.fillStyle=soft;ex.fillText('voltage at the axon hillock (mV)',x1-4,y0+14);
-  for(const e of evs){if(e.t<T0)continue;ex.fillStyle=SYN[e.s].c;ex.fillRect(tx(e.t)-1,y1,3,8);}
-  ex.strokeStyle='#c92a2a';ex.lineWidth=2.4;ex.beginPath();let st=false;for(const [t,v] of pts){if(t<T0)continue;const X=tx(t),Y=vy(v);st?ex.lineTo(X,Y):ex.moveTo(X,Y);st=true;}ex.stroke();}
+  for(const [v,s,col,dash] of [[-55,'−55 threshold','#c92a2a',[5,4]],[-70,'−70 rest',soft,[2,3]],[30,'+30',soft,[2,3]]]){ex.strokeStyle=col;ex.setLineDash(dash);ex.lineWidth=1.2;ex.beginPath();ex.moveTo(x0,vy(v));ex.lineTo(x1,vy(v));ex.stroke();ex.fillStyle=col;ex.textAlign='left';if(v<0)ex.fillText(s,x1-ex.measureText(s).width-2,vy(v)-7);ex.textAlign='right';ex.fillText(s.split(' ')[0],x0-5,vy(v));}ex.setLineDash([]);
+  ex.textAlign='left';ex.fillStyle=soft;ex.fillText('voltage at the axon hillock (mV)',x0+6,y0+6);
+  {const seen={};for(const e of evs){if(e.t<T0)continue;const k=Math.round(e.t*50),n=seen[k]=(seen[k]||0)+1;ex.fillStyle=SYN[e.s].c;ex.fillRect(tx(e.t)-1+(n-1)*5,y1,3,8);}}
+  ex.strokeStyle='#c92a2a';ex.lineWidth=2.4;ex.beginPath();let st=false;for(const [t,v] of pts){if(t<T0)continue;const X=tx(t),Y=vy(v);st?ex.lineTo(X,Y):ex.moveTo(X,Y);st=true;}ex.stroke();
+  if(!UCL[i].sand&&UCL[i].ev.length&&!uTrace(i).ap.length&&pts.length){let pk=pts[0];for(const p of pts)if(Math.abs(p[1]+70)>Math.abs(pk[1]+70))pk=p;const last=pts[pts.length-1];if(last[0]>pk[0]+.15&&Math.abs(pk[1]+70)>2){const up=pk[1]>-70;ex.fillStyle=up?'#1f8a4c':'#c92a2a';ex.font=`800 12px ${FONT}`;ex.textAlign='left';ex.fillText(`peak ${Math.round(pk[1])} mV${up?': below threshold':''}`,tx(pk[0])+14,up?vy(-55)-9:vy(pk[1])+10);}}}
 
 /* =====================================================================
    SIDE PANEL: events that tick off as they happen, plus a live tracker
@@ -859,7 +860,7 @@ const EXT=[
    <p><b>Method.</b> In a common test, a patient watches a flashing pattern while sensors on the back of the head record when the signal reaches the brain.</p>
    <p><b>Results.</b> See Figure 3.</p>`,fig:FIG_MS,figcap:'Figure 3. Signal recorded at the back of the brain after a flash. Simplified example traces.',
   qs:[
-   {q:'In Figure 3, what does the MS trace show compared with the healthy one?',o:['The signal peaks at 125 ms instead of 100 ms','The signal peaks at 75 ms instead of 100 ms','The signal is twice as big at 100 ms','The signal travels from the brain to the eye'],x:'The MS signal arrives about 25 ms late, and it is smaller, because some axons are slow and some don’t get the signal through at all.',go:['P',8],tp:'salt',sl:2},
+   {q:'In Figure 3, what does the MS trace show compared with the healthy one?',o:['The signal peaks at 125 ms instead of 100 ms','The signal peaks at 75 ms instead of 100 ms','The signal is twice as big at 100 ms','The signal never reaches the brain at all'],x:'The MS signal arrives about 25 ms late, and it is smaller, because some axons are slow and some don’t get the signal through at all.',go:['P',8],tp:'salt',sl:2},
    {q:'Why does the signal arrive late along an axon that has lost some myelin?',o:['Charge leaks out where myelin is gone, so the next node is slow to fire','Without myelin each AP is smaller, and part of it travels backward instead','Damaged myelin releases IPSPs into the axon, which slow down the AP','The synapse at the end of the optic nerve releases its ACh more slowly'],x:'Myelin insulates the axon, so charge spreads quickly from one node to the next. Where myelin is damaged, charge leaks out across the membrane, so the next node takes longer to reach −55 mV.',go:['P',7],tp:'salt',sl:3},
    {q:'In badly damaged spots the signal stops completely. Why can’t the axon switch to continuous propagation there?',o:['The bare stretch has few Na⁺ channels, since most are packed into the nodes','Continuous propagation only works in the spinal cord, not in the brain','The bare stretch is stuck in its absolute refractory period for good','Continuous propagation would send the AP backward toward the eye'],x:'Continuous propagation needs voltage-gated Na⁺ channels all along the membrane. In a myelinated axon, they are mostly at the nodes, so a bare stretch can’t fire its own APs and the signal dies out.',go:['P',6],tp:'cont',sl:4},
    {q:'Why might an MS patient’s vision be blurry rather than completely gone?',o:['Some signals get through, but late or out of step','The APs turn into IPSPs before they reach the brain','The eye releases less ACh onto the optic nerve','The signals start traveling backward toward the eye'],x:'The optic nerve has many axons. Some are healthy, some are slowed and some are blocked, so the brain gets an incomplete, poorly timed picture.',go:['P',8],tp:'salt',sl:3}]},
