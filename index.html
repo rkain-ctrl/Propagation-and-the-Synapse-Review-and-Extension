@@ -259,6 +259,13 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
 @media (max-height:820px) and (min-width:901px){.cap{height:clamp(140px,22vh,168px)!important}}
 #sandbar .sandbtns{margin-top:0}
 .en{height:clamp(100px,17vh,150px)!important}
+#themebar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;pointer-events:none;white-space:nowrap}
+#themebar span.t{font:800 13px/1 Archivo,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:999px;border:2px solid var(--c);color:var(--c);background:var(--bg);opacity:.45;transition:all .3s}
+#themebar span.t.on{opacity:1;background:var(--c);color:#fff;transform:scale(1.12);box-shadow:0 3px 10px rgba(18,32,58,.22)}
+#themebar span.t.lit{opacity:1}
+#themebar i{font-style:normal;color:var(--soft);font-weight:800}
+#themebar em{font:700 12px "Atkinson Hyperlegible",sans-serif;font-style:normal;color:var(--soft);background:var(--bg);padding:4px 8px;border-radius:8px}
+@media (max-width:600px){#themebar{left:8px;transform:none;gap:3px}#themebar span.t{font-size:10px;padding:4px 6px}#themebar span.t.on{transform:none}}
 .sandbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sandbtns button{min-height:42px;font-size:14px;padding:0 12px}
 .sandbtns button.e{border-color:#1f8a4c;color:#1f8a4c}.sandbtns button.i{border-color:#c92a2a;color:#c92a2a}
@@ -307,6 +314,7 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
   <div class="col">
     <div class="fig" id="fig">
       <canvas id="cv" aria-label="Animated diagram of a neuron. The caption below describes each step."></canvas>
+      <div id="themebar" hidden aria-label="Synapse themes"></div>
       <div id="pred" class="predbar" hidden aria-live="polite"></div>
     </div>
     <div class="en" id="enw"><canvas id="ec" aria-label="Graph of the membrane potential at the axon hillock over time, with the threshold at minus 55 millivolts"></canvas></div>
@@ -339,6 +347,7 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
     <div class="lists">
       <div><h3 id="h3in"></h3><ul class="chk" id="sin"></ul></div>
       <div><h3 id="h3out"></h3><ul class="chk" id="sout"></ul></div>
+      <div id="lx" hidden><h3 id="h3x"></h3><ul class="chk" id="sx"></ul></div>
     </div>
     <div class="trk" id="trk"></div>
   </aside>
@@ -591,32 +600,35 @@ function drawProp(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
    SCENE 2: THE SYNAPSE
    ===================================================================== */
 function ygeo(){const sx0=W*.03,sx1=W*.8,mid=(sx0+sx1)/2,bw=(sx1-sx0)*.84,top=H*.1,yb=H*.5,yp=H*.64,vr=cl(Math.min(H*.045,bw*.05),9,20);
-  const V0=[[-.27,.25],[-.09,.19],[.09,.24],[.26,.2],[-.17,.37],[.17,.36]].map(([a,b])=>[mid+bw*a,H*b]);
+  const V0=[[-.2,.33],[-.07,.26],[.07,.33],[.2,.26],[-.33,.22],[.33,.22]].map(([a,b])=>[mid+bw*a,H*b]);
   const FX=[-.17,-.06,.06,.17].map(a=>[mid+bw*a,yb-vr*.95]);
   return{sx0,sx1,mid,bw,top,yb,yp,vr,V0,FX,CA:[mid-bw*.37,mid+bw*.37],RX:[-.27,-.09,.09,.27].map(a=>mid+bw*a),TL:mid-bw*.31,TR:mid+bw*.31,mx:W*.9,my0:H*.1,my1:H*.88};}
 const YCL=[
- {ph:'Overview',t:'The AP reaches the axon terminal',dur:6,c:'The AP arrives at the axon terminal. Now the message has to cross the synapse to a target cell: another neuron, a muscle cell or a gland.',link:'The parts: axon terminal → synaptic cleft → target cell.'},
+ {ph:'Overview',t:'The AP reaches the axon terminal',dur:6,c:'The AP arrives at the axon terminal. Every chemical synapse then does three jobs to pass the message to its target: RELEASE the NT, let it ACT on the target, then REMOVE it.',link:'Watch for the three themes: Release → Action → Removal.'},
  {ph:'Electrical synapse',t:'Electrical synapse: straight through',dur:7,c:'In an electrical synapse, the cells touch. Gap junctions let ions flow straight into the next cell, so the AP just keeps going.',link:'No gap and no neurotransmitter. Heart muscle cells connect this way.'},
- {ph:'Chemical synapse',t:'Depolarization → Ca²⁺ rushes in',dur:7,c:'Most synapses are chemical, with a gap between the cells. The AP opens voltage-gated Ca²⁺ channels, and Ca²⁺ rushes into the terminal.',link:'The terminal is full of vesicles of neurotransmitter (NT). Here the NT is ACh.'},
- {ph:'Chemical synapse',t:'Ca²⁺ triggers exocytosis of NT',dur:7,c:'The Ca²⁺ makes vesicles fuse with the membrane. As they fuse, they spill their NT into the synaptic cleft.',link:'Releasing molecules this way is called exocytosis.'},
- {ph:'Chemical synapse',t:'NT diffuses across the cleft',dur:6,c:'The NT diffuses across the narrow cleft, from where it is concentrated to where it isn’t.',link:'It takes less than a thousandth of a second.'},
- {ph:'Chemical synapse',t:'NT binds receptors on the target',dur:6,c:'The NT binds to receptors on the target cell. Each receptor is a channel that opens when NT binds to it.',link:'The receptor decides which ions flow in.'},
- {ph:'Postsynaptic response',t:'Excitatory: the target depolarizes (EPSP)',dur:7,c:'At this synapse, the open channels let Na⁺ into the target cell. The target depolarizes a little: an EPSP (excitatory postsynaptic potential).',link:'An EPSP is graded: usually too small to reach −55 mV by itself.'},
- {ph:'Postsynaptic response',t:'Inhibitory: the target hyperpolarizes (IPSP)',dur:7,c:'At an inhibitory synapse, a different NT opens channels that let Cl⁻ in. The target hyperpolarizes: an IPSP (inhibitory postsynaptic potential).',link:'Different NT and receptor → a different response.'},
- {ph:'Removing the NT',t:'Broken down: AChE splits ACh',dur:8,c:'The signal has to end. The enzyme AChE splits ACh in the cleft, the receptors close, and the target returns to rest.',link:'One piece (choline) goes back into the terminal to make new ACh.'},
- {ph:'Removing the NT',t:'Reuptake: NT goes back into the terminal',dur:7,c:'Many other NTs aren’t split. Instead, transport proteins carry them back into the axon terminal. That is reuptake.',link:'Either way, clearing the cleft ends the signal.'},
- {ph:'Recap',t:'The synapse in a nutshell',dur:7,c:'1. The AP reaches the terminal. 2. Ca²⁺ rushes in, causing NT exocytosis. 3. The NT crosses the cleft and binds receptors. 4. The target gets an EPSP or IPSP. 5. The NT is broken down or reabsorbed.',link:'Next: tab 3, where neuron B adds up its EPSPs and IPSPs.'}];
+ {ph:'Release · Ca²⁺',t:'Release: depolarization → Ca²⁺ rushes in',dur:7,c:'Most synapses are chemical, with a gap between the cells. The AP opens voltage-gated Ca²⁺ channels, and Ca²⁺ rushes into the terminal.',link:'The terminal is full of vesicles of neurotransmitter (NT). Here the NT is ACh.'},
+ {ph:'Release · exocytosis',t:'Release: Ca²⁺ triggers exocytosis of NT',dur:7,c:'The Ca²⁺ makes vesicles fuse with the membrane. As they fuse, they spill their NT into the synaptic cleft.',link:'Releasing molecules this way is called exocytosis.'},
+ {ph:'Release · diffusion',t:'Release: NT diffuses across the cleft',dur:6,c:'The NT diffuses across the narrow cleft, from where it is concentrated to where it isn’t.',link:'It takes less than a thousandth of a second.'},
+ {ph:'Action · binding',t:'Action: NT binds receptors on the target',dur:6,c:'The NT binds to receptors on the target cell. Each receptor is a channel that opens when NT binds to it.',link:'The receptor decides which ions flow in.'},
+ {ph:'Action · EPSP',t:'Action: excitatory, the target depolarizes (EPSP)',dur:7,c:'At this synapse, the open channels let Na⁺ into the target cell. The target depolarizes a little: an EPSP (excitatory postsynaptic potential).',link:'An EPSP is graded: usually too small to reach −55 mV by itself.'},
+ {ph:'Action · IPSP',t:'Action: inhibitory, the target hyperpolarizes (IPSP)',dur:7,c:'At an inhibitory synapse, a different NT opens channels that let Cl⁻ in. The target hyperpolarizes: an IPSP (inhibitory postsynaptic potential).',link:'Different NT and receptor → a different response.'},
+ {ph:'Removal · broken down',t:'Removal: AChE splits ACh',dur:8,c:'The signal has to end. The enzyme AChE splits ACh in the cleft, the receptors close, and the target returns to rest.',link:'One piece (choline) goes back into the terminal to make new ACh.'},
+ {ph:'Removal · reuptake',t:'Removal: reuptake, NT goes back into the terminal',dur:7,c:'Many other NTs aren’t split. Instead, transport proteins carry them back into the axon terminal. That is reuptake.',link:'Either way, clearing the cleft ends the signal.'},
+ {ph:'Recap',t:'Release → Action → Removal',dur:8,c:'RELEASE: the AP opens Ca²⁺ channels, and vesicles release NT by exocytosis. ACTION: the NT binds receptors, causing an EPSP or an IPSP. REMOVAL: the NT is broken down (AChE) or reabsorbed (reuptake).',link:'Next: tab 3, where neuron B adds up its EPSPs and IPSPs.'}];
 const yCa=(i,q)=>i<2?0:i===2?10*seg(q,.2,.8):i<8?10:i===8?10*(1-lin(q,0,.6)):i===10?10:0;
 const yNT=(i,q)=>i<3?0:i===3?24*seg(q,.55,.9):i<8?24:i===8?24*(1-lin(q,.25,.9)):i===9?24*(1-lin(q,.1,.92)):24;
 const yRec=(i,q)=>i===5?Math.round(4*seg(q,.4,.75)):i===6||i===7||i===10?4:i===8?Math.round(4*(1-seg(q,.1,.35))):0;
 function yV(i,q){return i===1?(q<.42?-70:q<.55?mix(-70,30,ease(lin(q,.42,.55))):q<.75?mix(30,-80,ease(lin(q,.55,.75))):mix(-80,-70,lin(q,.75,1))):i===6?mix(-70,-62,seg(q,.2,.7)):i===7?mix(-70,-76,seg(q,.2,.7)):i===8?mix(-62,-70,seg(q,.25,.85)):i===10?-62:-70;}
+function vesFuse(G,v,q){const dk=[G.FX[v][0],G.yb-G.vr-3],d=seg(q,0,.3),s0=.32+v*.07,u=seg(q,s0,s0+.38),p0=[mix(G.V0[v][0],dk[0],d),mix(G.V0[v][1],dk[1],d)];
+  const c=[p0[0],p0[1]+u*(G.vr+3)],r=G.vr*(1-seg(u,.35,1)*.97),dy=G.yb-c[1],ow=r>dy?Math.sqrt(r*r-dy*dy):0;return{c,r,u,ow};}
 function vesPos(G,v,i,q){return i<3?G.V0[v]:i===3?[mix(G.V0[v][0],G.FX[v][0],seg(q,0,.45)),mix(G.V0[v][1],G.FX[v][1],seg(q,0,.45))]:G.FX[v];}
 function ntPos(G,j,i,q,t){const v=Math.floor(j/6),s=j%6,r1=hsh(j),r2=hsh(j+50),r3=hsh(j+99),bound=j%3===0,rr=Math.floor(j/6);
   const inV=()=>{const p=vesPos(G,v,i,q),an=s/6*6.283+v,rad=G.vr*.5;return[p[0]+Math.cos(an)*rad,p[1]+Math.sin(an)*rad];};
   const out=[G.FX[v][0]+(r1-.5)*34,G.yb+8+r2*12],D=[G.mid+(r1-.5)*G.bw*.66+Math.sin(t*1.3+j)*4,mix(G.yb+12,G.yp-14,r2)+Math.cos(t*1.1+j*2)*3];
   const site=[G.RX[rr]+(j%6===0?-13:13),G.yp-15];
-  if(i<3||(i===3&&q<.55))return{p:inV(),a:1};
-  if(i===3){const f=seg(q,.55,1),p=G.FX[v];return{p:[mix(p[0],out[0],f),mix(p[1],out[1],f)],a:1};}
+  if(i<3)return{p:inV(),a:1};
+  if(i===3){const F=vesFuse(G,v,q),rel=lin(F.u,.12+s*.08,.5+s*.08),an=s/6*6.283+v,rad=Math.min(G.vr*.5,F.r*.55),inside=[F.c[0]+Math.cos(an)*rad,F.c[1]+Math.sin(an)*rad];
+    if(rel<=0)return{p:inside,a:1};const pore=[F.c[0]+(s-2.5)*1.2,G.yb+2];return rel<.25?{p:[mix(inside[0],pore[0],rel*4),mix(inside[1],pore[1],rel*4)],a:1}:{p:[mix(pore[0],out[0],ease((rel-.25)/.75)),mix(pore[1],out[1],ease((rel-.25)/.75))],a:1};}
   if(i===4){const f=seg(q,0,.9);return{p:[mix(out[0],D[0],f),mix(out[1],D[1],f)],a:1};}
   if(i===5){if(!bound)return{p:D,a:1};const f=seg(q,.1,.7);return{p:[mix(D[0],site[0],f),mix(D[1],site[1],f)],a:1};}
   if(i===6||i===7||i===10)return{p:bound?site:D,a:1};
@@ -633,6 +645,11 @@ function meter(G,v,lab){const {mx,my0,my1}=G,w=cl(W*.045,22,34),vy=u=>mix(my1,my
   {const y0=Math.min(vy(v),vy(-90)),hh=Math.abs(vy(-90)-vy(v));const mg=cx.createLinearGradient(mx-w/2,0,mx+w/2,0);mg.addColorStop(0,vCol(v,1));mg.addColorStop(.5,shade('#ffffff',0));mg.addColorStop(1,vCol(v,1));cx.fillStyle=vCol(v,1);cx.beginPath();cx.roundRect(mx-w/2+4,y0,w-8,hh,(w-8)/2);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(mx-w/2+7,y0+4,3,Math.max(0,hh-8));}
   for(const [u,s,col] of [[-70,'−70','#5a6680'],[-55,'−55','#c92a2a'],[30,'+30','#5a6680']]){cx.strokeStyle=col;cx.setLineDash(u===-55?[4,3]:[]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-w/2-4,vy(u));cx.lineTo(mx+w/2+4,vy(u));cx.stroke();cx.setLineDash([]);label(cx,s,mx-w/2-6,vy(u),'right',col,null,11,700);}
   cx.restore();label(cx,`${Math.round(v)} mV`,mx,my0-10,'center',v>=-55?'#c92a2a':css('--ink'),null,13,800);label(cx,lab||'target cell',mx,my1+11,'center',css('--soft'),null,11,700);}
+const THEME={rel:['RELEASE','#ae3ec9'],act:['ACTION','#2b8a3e'],rem:['REMOVAL','#e8590c']};
+const yTheme=i=>i>=2&&i<=4?'rel':i>=5&&i<=7?'act':i>=8&&i<=9?'rem':i===10?'all':null;
+function themeZones(G,i,q){const th=yTheme(i);if(!th)return;const {mid,bw,yb,yp,sx0,sx1}=G,zones={rel:[mid-bw*.47,yb-H*.24,bw*.94,H*.24+6],act:[sx0-4,yp-18,sx1-sx0+8,52],rem:[mid-bw*.47,yb+8,bw*.94,yp-yb-26]};
+  for(const k of th==='all'?['rel','rem','act']:[th]){const [x,y,w,h]=zones[k],col=THEME[k][1];cx.save();cx.fillStyle=rgba(hexRgb(col),th==='all'?.08:.1);cx.strokeStyle=col;cx.setLineDash([7,5]);cx.lineWidth=2;cx.beginPath();cx.roundRect(x,y,w,h,12);cx.fill();cx.stroke();cx.restore();}}
+function themeLabels(G,i){if(yTheme(i)!=='all')return;const {mid,bw,yb,yp,sx0}=G;callout(cx,'1 RELEASE',mid,yb-H*.09,null,null,THEME.rel[1],13);callout(cx,'3 REMOVAL',mid+bw*.47+48,(yb+yp)/2-4,mid+bw*.47,(yb+yp)/2-4,THEME.rem[1],12);callout(cx,'2 ACTION',sx0+50,yp+44,null,null,THEME.act[1],13);}
 function terminalPath(G){const {mid,bw,top,yb}=G,x0=mid-bw/2,x1=mid+bw/2,sw=bw*.16,r=bw*.3;const p=new Path2D();
   p.moveTo(mid-sw/2,-4);p.lineTo(mid-sw/2,top);p.quadraticCurveTo(x0,top,x0,top+r*.9);p.lineTo(x0,yb-14);p.quadraticCurveTo(x0,yb,x0+14,yb);p.lineTo(x1-14,yb);p.quadraticCurveTo(x1,yb,x1,yb-14);p.lineTo(x1,top+r*.9);p.quadraticCurveTo(x1,top,mid+sw/2,top);p.lineTo(mid+sw/2,-4);return p;}
 function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const G=ygeo(),{mid,bw,top,yb,yp,vr}=G,ink=css('--ink');
@@ -650,13 +667,15 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   for(const x of G.CA){const open=i>=2&&i<=3,gp=open?4:1.5,col=open?'#37b24d':'#8fcf9a';for(const s of [-1,1]){const x0=s<0?x-gp-8:x+gp;cx.fillStyle=vgrad(cx,yb-9,yb+9,shade(col,.4),col);cx.strokeStyle=shade(col,-.35);cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x0,yb-10,8,20,4);cx.fill();cx.stroke();}}
   /* transporters */
   const showT=i>=8;if(showT){for(const [x,col] of [[G.TL,'#e8590c'],[G.TR,'#0c8599']]){cx.fillStyle=vgrad(cx,yb-11,yb+11,shade(col,.35),col);cx.strokeStyle=shade(col,-.3);cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-11,yb-11,22,22,8);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();cx.roundRect(x-2,yb-11,4,22,2);cx.fill();}}
+  themeZones(G,i,q);
   /* receptors */
   const open=yRec(i,q),inhib=i===7;G.RX.forEach((x,r)=>{const o=r<open,col=inhib?'#748ffc':'#82c91e';cx.strokeStyle=shade(col,-.4);cx.lineWidth=1.3;
     const gap=o?6:1.5;for(const s of [-1,1]){const x0=s<0?x-gap-12:x+gap;cx.fillStyle=vgrad(cx,yp-12,yp+14,shade(col,.45),col);cx.beginPath();cx.roundRect(x0,yp-12,12,26,[6,6,4,4]);cx.fill();cx.stroke();}
     if(o){cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(x-gap+1,yp-10,gap*2-2,22);}});
   /* vesicles */
-  const vesCol='#f3d9fa';for(let v=0;v<6;v++){if(v<4&&(i>3||(i===3&&q>.6)))continue;const p=v<4?vesPos(G,v,i,q):G.V0[v];let r=vr;if(v<4&&i===3)r=vr*(1-seg(q,.45,.6)*.5);
-    const vg=cx.createRadialGradient(p[0]-r*.3,p[1]-r*.35,r*.1,p[0],p[1],r);vg.addColorStop(0,'#fff6ff');vg.addColorStop(1,'#efd2f7');cx.fillStyle=vg;cx.strokeStyle='#b46ad0';cx.lineWidth=2.2;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke();
+  for(let v=0;v<6;v++){if(v<4&&i>3)continue;let p=v<4?vesPos(G,v,i,q):G.V0[v],r=vr,F=null;if(v<4&&i===3){F=vesFuse(G,v,q);p=F.c;r=F.r;if(r<1.5)continue;cx.save();cx.beginPath();cx.rect(0,0,W,yb);cx.clip();}
+    const vg=cx.createRadialGradient(p[0]-r*.3,p[1]-r*.35,r*.1,p[0],p[1],r);vg.addColorStop(0,'#fff6ff');vg.addColorStop(1,'#efd2f7');cx.fillStyle=vg;cx.strokeStyle=F&&F.ow>0?'#b8975a':'#b46ad0';cx.lineWidth=2.2;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke();
+    if(F){cx.restore();if(F.ow>0){const ow=F.ow;cx.fillStyle='#f7e6fb';cx.fillRect(p[0]-ow,yb-4.5,2*ow,9);cx.strokeStyle='#b8975a';cx.lineWidth=2.4;cx.beginPath();cx.moveTo(p[0]-ow,yb-4.5);cx.lineTo(p[0]-ow,yb+4.5);cx.moveTo(p[0]+ow,yb-4.5);cx.lineTo(p[0]+ow,yb+4.5);cx.stroke();}}
     if(v>=4)for(let s=0;s<6;s++){const an=s/6*6.283+v;nt(cx,p[0]+Math.cos(an)*vr*.5,p[1]+Math.sin(an)*vr*.5,'#d6336c',1,4);}}
   /* Ca²⁺ ions */
   const nCa=yCa(i,q);for(let j=0;j<10;j++){const ch=G.CA[j%2],r1=hsh(j+7),r2=hsh(j+17);const start=[ch+(r1-.5)*40,yb+14+r2*(yp-yb-28)],end=[ch+(j%2?-1:1)*(10+r1*bw*.12),yb-16-r2*H*.08];
@@ -671,23 +690,21 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   if(i===6||i===7){const typ=i===6?'na':'cl';G.RX.forEach((x,r)=>{for(let k=0;k<3;k++){const p=fr(t*.8+r*.27+k/3);ion(cx,typ,x,yp-20+p*60,Math.min(1,1.6*Math.sin(p*Math.PI))*seg(q,.15,.35),true);}});}
   /* labels */
   const L=(s,x,y,al,col)=>label(cx,s,x,y,al||'center',col||ink,rgba(css('--bg'),.85),12,700);
-  if(i===0||i===10){L('axon terminal (presynaptic)',mid,top+H*.04);L('synaptic cleft',G.sx0+6,(yb+yp)/2,'left');L('target cell (postsynaptic)',mid,H-14);}
+  if(i===0){L('axon terminal (presynaptic)',mid,top+H*.04);L('synaptic cleft',G.sx0+6,(yb+yp)/2,'left');L('target cell (postsynaptic)',mid,H-14);}
   if(i===2)L('voltage-gated Ca²⁺ channel',G.CA[0],yb+22,'center','#2b7a3b');
-  if(i===2)L('vesicles of ACh',G.V0[1][0],G.V0[1][1]-vr-12);
+  if(i===2)L('vesicles of ACh',G.V0[1][0],G.V0[1][1]-vr-14);
   const CO=(s,x,y,tx,ty,col)=>callout(cx,s,x,y,tx,ty,col,14);
   if(i===2&&q>.25)CO('Ca²⁺ rushes in',G.CA[1]-20,yb-56,G.CA[1],yb-6,'#2b8a3e');
-  if(i===3&&q>.5)CO('vesicles fuse → NT released',mid,yb-60,G.FX[1][0],yb-4,'#ae3ec9');
-  if(i===4)CO('NT diffuses across the cleft ↓',mid,top+H*.03,null,null,'#d6336c');
+  if(i===3&&q>.45)CO('vesicles fuse → NT released',mid,top+H*.1,G.FX[2][0],yb-2,'#ae3ec9');
+  if(i===4)CO('NT diffuses across the cleft ↓',mid,top+H*.1,null,null,'#d6336c');
   if(i===5&&q>.4)CO('NT binds → channels open',G.RX[1],yp+44,G.RX[1],yp+10,'#5c940d');
   if(i===6)L('ACh receptors (channels)',G.RX[0],yp+28,'center','#4a7a0c');
-  if(i===7){CO('Cl⁻ in → IPSP (more negative)',mid,yp+50,G.RX[2],yp+16,'#364fc7');banner(cx,'A different, inhibitory synapse',mid,top+H*.03,'#5f3dc4');}
+  if(i===7){CO('Cl⁻ in → IPSP (more negative)',mid,yp+50,G.RX[2],yp+16,'#364fc7');banner(cx,'A different, inhibitory synapse',mid,top+H*.1,'#5f3dc4');}
   if(i===6)CO('Na⁺ in → EPSP (less negative)',G.RX[2]+30,yp+50,G.RX[2],yp+16,'#d9480f');
   if(i===8){CO('AChE splits ACh',mid,yb-40,mid-bw*.05,mix(yb,yp,.55),'#c2410c');L('choline recycled',G.TL,yb-50,'center','#c2255c');}
-  if(i===9){banner(cx,'Another NT: reuptake',mid,top+H*.03,'#0c8599');CO('carried back in: reuptake',G.TR-40,yb-56,G.TR,yb-6,'#0c8599');}
+  if(i===9){banner(cx,'Another NT: reuptake',mid,top+H*.1,'#0c8599');CO('carried back in: reuptake',G.TR-40,yb-56,G.TR,yb-6,'#0c8599');}
 
-  if(i===10){const b=(n,x,y)=>{cx.fillStyle='#12203a';cx.beginPath();cx.arc(x,y,12,0,7);cx.fill();label(cx,String(n),x,y+1,'center','#fff',null,13,800);};
-    b(1,mid+bw*.12,top-12>12?top-14:22);b(2,G.CA[0]-20,yb-12);b(3,mid-bw*.04,(yb+yp)/2);b(4,G.RX[2]+26,yp+18);b(5,mid+bw*.32,(yb+yp)/2+6);}
-  meter(G,vT);}
+  themeLabels(G,i);meter(G,vT);}
 function drawElectrical(G,q,t,vT){const {mid,bw,top}=G,yb=H*.5,yp=H*.54,ink=css('--ink');
   const ap1=lin(q,.0,.35),depA=q<.15?0:1-lin(q,.7,1),depB=q<.42?0:1-lin(q,.85,1);
   cx.fillStyle=vgrad(cx,yp,H,'#e9f6e4','#cfe8c6');cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);cx.fillStyle=`rgba(255,120,110,${.3*depB})`;cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);
@@ -698,7 +715,7 @@ function drawElectrical(G,q,t,vT){const {mid,bw,top}=G,yb=H*.5,yp=H*.54,ink=css(
     if(q>.2&&q<.8)for(let j=0;j<2;j++){const p=fr(t*1.2+k*.21+j*.5);ion(cx,'na',x,mix(yb-40,yp+40,p),Math.sin(p*Math.PI),true);}}
   if(q>.45){const f=lin(q,.45,.95),y=mix(yp+20,H+20,f),gr=cx.createRadialGradient(mid,y,2,mid,y,bw*.14);gr.addColorStop(0,'rgba(255,90,80,.85)');gr.addColorStop(1,'rgba(255,90,80,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(mid,y,bw*.14,0,7);cx.fill();}
   label(cx,'gap junctions: ions flow straight through',mid,yb-34,'center','#c2410c',rgba(css('--bg'),.85),13,700);
-  label(cx,'cells touch: no cleft, no NT',mid,top+H*.05,'center',ink,rgba(css('--bg'),.85),12,700);
+  label(cx,'cells touch: no cleft, no NT',mid,top+H*.14,'center',ink,rgba(css('--bg'),.85),12,700);
   if(q>.5)label(cx,'AP continues in the next cell →',mid,H-16,'center','#c92a2a',rgba(css('--bg'),.85),13,700);}
 
 /* =====================================================================
@@ -776,14 +793,15 @@ function drawEnU(i,q){ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,EW,EH);c
 const ITEMS={
  P:{h:['Ions move','Events'],in:[{t:'Na⁺ rushes in',d:(i,q)=>[after(i,q,2,.35)||i===1,'opens the first patch']},{t:'Na⁺ spreads inside',d:(i,q)=>[after(i,q,3,.4),'to the next patch']},{t:'K⁺ flows out',d:(i,q)=>[after(i,q,4,.25)||i===1,'repolarizes']}],
   out:[{t:'Next patch hits −55',d:(i,q)=>[after(i,q,3,.75),'threshold']},{t:'New AP fires',d:(i,q)=>[after(i,q,4,.12),'full size']},{t:'No backward travel',d:(i,q)=>[after(i,q,5,.4),'refractory']},{t:'Jumps node to node',d:(i,q)=>[after(i,q,7,.3),'saltatory']},{t:'Reaches the terminal',d:(i,q)=>[after(i,q,7,.93),'→ tab 2']}]},
- Y:{h:['Goes in','Comes out'],in:[{t:'Ca²⁺ → terminal',d:(i,q)=>[after(i,q,2,.6),'voltage-gated channels']},{t:'NT → cleft',d:(i,q)=>[after(i,q,3,.75),'exocytosis']},{t:'Na⁺ → target',d:(i,q)=>[after(i,q,6,.35),'excitatory']},{t:'Cl⁻ → target',d:(i,q)=>[after(i,q,7,.35),'inhibitory']}],
-  out:[{t:'EPSP',d:(i,q)=>[after(i,q,6,.6),'depolarizes']},{t:'IPSP',d:(i,q)=>[after(i,q,7,.6),'hyperpolarizes']},{t:'NT broken down',d:(i,q)=>[after(i,q,8,.6),'AChE']},{t:'NT reabsorbed',d:(i,q)=>[after(i,q,9,.6),'reuptake']}]},
+ Y:{h:['1 Release','2 Action','3 Removal'],in:[{t:'Ca²⁺ rushes in',d:(i,q)=>[after(i,q,2,.6),'voltage-gated channels']},{t:'Exocytosis of NT',d:(i,q)=>[after(i,q,3,.75),'vesicles fuse']},{t:'NT crosses the cleft',d:(i,q)=>[after(i,q,4,.8),'diffusion']}],
+  out:[{t:'NT binds receptors',d:(i,q)=>[after(i,q,5,.7),'channels open']},{t:'EPSP',d:(i,q)=>[after(i,q,6,.6),'Na⁺ in']},{t:'IPSP',d:(i,q)=>[after(i,q,7,.6),'Cl⁻ in']}],
+  x:[{t:'Broken down',d:(i,q)=>[after(i,q,8,.6),'AChE']},{t:'Reabsorbed',d:(i,q)=>[after(i,q,9,.6),'reuptake']}]},
  U:{h:['Inputs','Result'],in:[{t:'EPSP',d:(i,q)=>{const n=uNow(i,q);const k=n.ev.filter(e=>e.s!=='I1'&&n.t>=e.t+DEL).length;return[k>0,k?`${k} so far`:'excitatory'];}},{t:'IPSP',d:(i,q)=>{const n=uNow(i,q);const k=n.ev.filter(e=>e.s==='I1'&&n.t>=e.t+DEL).length;return[k>0,k?`${k} so far`:'inhibitory'];}}],
   out:[{t:'Below −55: no AP',d:(i,q)=>{const n=uNow(i,q),done=!UCL[i].sand&&q>.85&&UCL[i].ev.length&&!uTrace(i).ap.length;return[!!done,''];}},{t:'Reached −55: AP!',d:(i,q)=>{const n=uNow(i,q);return[n.tA>-9&&n.t>=n.tA,UCL[i].sand?`${SB.aps} fired`:''];}}]}};
 let lastSide='',prevDone={};
 const mrow=(t,f,col,val)=>`<span>${t}</span><div class="gb"><i style="width:${Math.round(cl(f)*100)}%;background:${col}"></i></div><b>${val}</b>`;
-function sideUI(){const it=ITEMS[scene];let html={in:'',out:''},keyStr='';
-  ['in','out'].forEach(k=>it[k].forEach((o,j)=>{const [done,sub]=o.d(idx,q),id=scene+k+j,isNew=done&&prevDone[id]===false;prevDone[id]=done;keyStr+=(done?1:0)+sub;
+function sideUI(){const it=ITEMS[scene];let html={in:'',out:'',x:''},keyStr='';
+  ['in','out','x'].forEach(k=>(it[k]||[]).forEach((o,j)=>{const [done,sub]=o.d(idx,q),id=scene+k+j,isNew=done&&prevDone[id]===false;prevDone[id]=done;keyStr+=(done?1:0)+sub;
     html[k]+=`<li class="${done?'done':''}${isNew?' new':''}"><span class="box">${done?'✓':''}</span><b>${o.t}${sub?` <small>${sub}</small>`:''}</b></li>`;}));
   let trk='';
   if(scene==='P'){const g=pgeo(),st=pState(idx,q),v=vTop(g.L+(g.R-g.L)*P_WATCH,st.F,st.spread,g);
@@ -791,7 +809,7 @@ function sideUI(){const it=ITEMS[scene];let html={in:'',out:''},keyStr='';
     if(idx>=7){const fT=st.F==null?0:cl((st.F-g.L)/(g.R-g.L)),fB=st.S==null?0:cl(st.S/6);trk+=`<div><h3>How far each AP has gone</h3><div class="meter">${mrow('No myelin',fT,'#5b6472',Math.round(fT*100)+'%')}${mrow('Myelin',fB,'#e8590c',Math.round(fB*100)+'%')}</div></div>`;}}
   else if(scene==='Y'){const v=yV(idx,q);trk=`<div><h3>Tracker</h3><div class="meter">${mrow('Ca²⁺ in terminal',yCa(idx,q)/10,'#2f9e44',Math.round(yCa(idx,q)))}${mrow(idx===9?'NT in cleft':'ACh in cleft',yNT(idx,q)/24,idx===9?'#0c8599':'#d6336c',Math.round(yNT(idx,q)))}${mrow('Receptors open',yRec(idx,q)/4,'#5c940d',yRec(idx,q)+' of 4')}${mrow('Target',(v+90)/130,vCol(v),Math.round(v)+' mV')}</div></div>`;}
   else{const n=uNow(idx,q);trk=`<div><h3>Axon hillock</h3><div class="meter">${mrow('Voltage',(n.v+90)/130,vCol(n.v),Math.round(n.v)+' mV')}</div><p style="margin:0;font-size:13px;color:var(--soft)">${n.v>=-55?'At or above threshold: AP!':`${Math.max(0,Math.round(-55-n.v))} mV below threshold`}</p></div>`;}
-  const full=keyStr+trk+scene;if(full===lastSide)return;lastSide=full;$('h3in').textContent=it.h[0];$('h3out').textContent=it.h[1];$('sin').innerHTML=html.in;$('sout').innerHTML=html.out;$('trk').innerHTML=trk;}
+  const full=keyStr+trk+scene;if(full===lastSide)return;lastSide=full;const TC=['#ae3ec9','#2b8a3e','#e8590c'];['h3in','h3out','h3x'].forEach((id,k)=>{$(id).textContent=it.h[k]||'';$(id).style.color=scene==='Y'?TC[k]:'';});$('lx').hidden=!it.x;$('sin').innerHTML=html.in;$('sout').innerHTML=html.out;$('sx').innerHTML=html.x;$('trk').innerHTML=trk;}
 function mapUI(){const show=(id,on)=>{$(id).style.display=on?'':'none';};show('mhP',scene==='P');show('mhY',scene==='Y');show('mhU',scene==='U');
   $('mapTxt').innerHTML=scene==='P'?'<b>Neuron A’s axon</b> (hillock → terminal)':scene==='Y'?'<b>The synapse</b> (A’s axon terminal → neuron B)':'<b>Neuron B</b> (dendrites, cell body and axon hillock)';}
 
@@ -865,7 +883,7 @@ const EXT=[
    <p><b>Method.</b> Researchers stimulated the nerve to a muscle once a minute. They recorded whether APs still reached the axon terminal and how hard the muscle contracted, for 24 hours after adding the toxin.</p>
    <p><b>Results.</b> APs kept reaching the terminal the whole time. Muscle force fell to almost nothing (Figure 1).</p>`,fig:FIG_BOT,figcap:'Figure 1. Simplified example data, modeled on classic nerve–muscle experiments.',
   qs:[
-   {q:'APs still reach the terminal after the toxin. Why does the muscle stop contracting?',o:['ACh is never released, so no muscle receptors get activated','The AP can’t reach the terminal, because the myelin is gone','ACh is released, but AChE splits it before it can bind','The toxin blocks the ACh receptors on the muscle cell itself'],x:'The toxin stops exocytosis. With no vesicles fusing, no ACh enters the cleft, so the muscle never gets an EPSP, even though the AP and Ca²⁺ entry are normal.',go:['Y',3],tp:'rel',sl:3},
+   {q:'APs still reach the terminal after the toxin. Why does the muscle stop contracting?',o:['ACh is never released, so no muscle receptors get activated','The AP can’t reach the terminal, because the myelin is gone','ACh is released, but AChE splits it before it can bind','The toxin blocks the ACh receptors on the muscle cell itself'],x:'A release problem. The toxin stops exocytosis. With no vesicles fusing, no ACh enters the cleft, so the muscle never gets an EPSP, even though the AP and Ca²⁺ entry are normal.',go:['Y',3],tp:'rel',sl:3},
    {q:'Which of these would still be normal in a poisoned axon terminal?',o:['Ca²⁺ rushing into the terminal','ACh in the synaptic cleft','EPSPs in the muscle cell','The force of muscle contraction'],x:'The AP still depolarizes the terminal, so the Ca²⁺ channels open as usual. The block comes after that: the vesicles can’t fuse, so everything downstream (ACh, EPSPs, force) is lost.',go:['Y',2],tp:'rel',sl:4},
    {q:'Doctors inject tiny doses of this toxin (Botox) into muscles that spasm painfully. Why does it help?',o:['It reduces ACh release to those muscles, so they relax','It adds extra IPSPs to the motor neurons for those muscles','It blocks the Na⁺ channels along the motor neurons','It makes AChE break down ACh even faster than usual'],x:'A small dose blocks some of the vesicles in those motor neurons, so less ACh reaches the overactive muscle and it relaxes. The same idea smooths wrinkles: the muscles under the skin relax.',go:['Y',3],tp:'dis',sl:4},
    {q:'A different patient has limp muscles. Their ACh release is normal, but the muscle gets no EPSPs. Is it botulism?',o:['No: ACh gets released, so it’s the receptors','Yes: botulism always stops EPSPs in the muscle','Yes: the toxin splits ACh after it is released','No: the problem must be the myelin on the axon'],x:'Botulism stops ACh from being released. If ACh reaches the cleft normally but nothing happens, the problem is later in the chain: the receptors on the muscle.',go:['Y',5],tp:'post',sl:4}]},
@@ -890,7 +908,7 @@ const EXT=[
   brief:`<p><b>Background.</b> Organophosphates are chemicals in some insecticides (and in nerve agents like sarin). They block AChE. Figure 4 shows the ACh in the cleft after one AP, with and without them.</p>
    <p>Some antidepressants (SSRIs, like fluoxetine) block the <b>reuptake</b> of the NT serotonin at certain synapses in the brain.</p>`,fig:FIG_ACHE,figcap:'Figure 4. ACh in the synaptic cleft after one AP. Simplified example data.',
   qs:[
-   {q:'With AChE blocked, what happens at the muscle after a single AP?',o:['ACh keeps binding, so the muscle keeps getting stimulated','No ACh is released, so the muscle goes limp','The ACh is reabsorbed whole by the terminal instead','The muscle gets an IPSP instead of an EPSP'],x:'ACh is released normally, but nothing clears it (Figure 4). It keeps binding receptors, so the muscle cell keeps depolarizing. Poisoning causes twitching and spasms, and eventually the muscles stop responding.',go:['Y',8],tp:'rem',sl:3},
+   {q:'With AChE blocked, what happens at the muscle after a single AP?',o:['ACh keeps binding, so the muscle keeps getting stimulated','No ACh is released, so the muscle goes limp','The ACh is reabsorbed whole by the terminal instead','The muscle gets an IPSP instead of an EPSP'],x:'A removal problem. ACh is released normally, but nothing clears it (Figure 4). It keeps binding receptors, so the muscle cell keeps depolarizing. Poisoning causes twitching and spasms, and eventually the muscles stop responding.',go:['Y',8],tp:'rem',sl:3},
    {q:'Organophosphate poisoning is more like which disease from class?',o:['Tetanus: both cause too much stimulation of muscles','Botulism: both stop ACh from being released','MS: both damage the myelin on motor neurons','Neither one: AChE only works inside the brain'],x:'Both lead to overstimulated muscles and spasms, though for different reasons: tetanus removes IPSPs to motor neurons, while organophosphates leave ACh in the cleft.',go:['Y',8],tp:'dis',sl:4},
    {q:'An SSRI blocks the reuptake of serotonin. What happens in those synapses?',o:['Serotonin stays in the cleft longer, so its signal lasts longer','Serotonin is broken down by AChE instead of being taken back','Less serotonin is released by exocytosis from the terminal','Serotonin can no longer bind to any of its receptors'],x:'Reuptake is how serotonin is cleared. Block it, and serotonin stays in the cleft longer and keeps binding its receptors.',go:['Y',9],tp:'rem',sl:3},
    {q:'Which drug could reduce the muscle symptoms of an AChE inhibitor?',o:['One that partly blocks ACh receptors on the muscle','One that makes the terminal produce more ACh','One that adds more AChE inhibitor to the cleft','One that adds extra myelin to the motor axons'],x:'If ACh can’t be cleared, blocking some of the receptors it binds reduces how much it can stimulate the target. That is the idea behind atropine, a drug used for this kind of poisoning.',go:['Y',5],tp:'post',sl:4}]},
@@ -899,9 +917,9 @@ const EXT=[
    <p><b>Your task.</b> Use the table to work out <b>where</b> in the chain each toxin acts. Some questions ask you to tap the spot on the diagram.</p>`,fig:MYST,figcap:'Table. What was measured with each toxin. Simplified results, based on real toxins.',
   qs:[
    {t:'tap',q:'Tap the part of the diagram that Toxin A blocks.',ans:'axon',x:'Toxin A is tetrodotoxin, from pufferfish. It blocks voltage-gated Na⁺ channels, so no AP travels along the axon. Every step after that (Ca²⁺, ACh, EPSP) never happens.',go:['P',4],tp:'cont',sl:4},
-   {t:'tap',q:'Tap the part of the diagram that Toxin B blocks.',ans:'rec',x:'Toxin B is curare, a South American arrow poison. Everything works up to the cleft: ACh is released normally. But curare blocks the ACh receptors, so the muscle gets no EPSP.',go:['Y',5],tp:'post',sl:4},
+   {t:'tap',q:'Tap the part of the diagram that Toxin B blocks.',ans:'rec',x:'An action problem. Toxin B is curare, a South American arrow poison. Everything works up to the cleft: ACh is released normally. But curare blocks the ACh receptors, so the muscle gets no EPSP.',go:['Y',5],tp:'post',sl:4},
    {q:'Toxin B and botulinum toxin both leave muscles limp. Which row tells them apart?',o:['ACh in the cleft','The muscle’s response','EPSP in the muscle','AP along the axon'],x:'With botulinum toxin, no ACh is released. With Toxin B, ACh is released normally but can’t act. Every other row is the same for both.',go:['Y',3],tp:'rel',sl:3},
-   {t:'tap',q:'Toxin C makes the cleft flood with ACh, even with no AP. Tap where it acts.',ans:'ves',x:'Toxin C is black widow spider venom. It makes the vesicles empty their ACh into the cleft without waiting for an AP, causing painful cramps until the terminal runs out of ACh.',go:['Y',3],tp:'rel',sl:4},
+   {t:'tap',q:'Toxin C makes the cleft flood with ACh, even with no AP. Tap where it acts.',ans:'ves',x:'A release problem. Toxin C is black widow spider venom. It makes the vesicles empty their ACh into the cleft without waiting for an AP, causing painful cramps until the terminal runs out of ACh.',go:['Y',3],tp:'rel',sl:4},
    {q:'Lidocaine, which dentists inject to numb your mouth, works most like which toxin?',o:['Toxin A: it stops APs in the pain neurons','Toxin B: it blocks receptors on the muscles','Toxin C: it floods the cleft with NT','Botulinum: it stops exocytosis in the mouth'],x:'Lidocaine blocks voltage-gated Na⁺ channels, like tetrodotoxin but weaker and only where it is injected. Pain signals can’t propagate, so you don’t feel the drill.',go:['P',4],tp:'cont',sl:4}]},
  {short:'Case 6 · Two waves of pain',race:true,
   qs:[
@@ -936,6 +954,8 @@ const RQ=[
  {q:'Why must NT be cleared from the cleft quickly?',o:['So each response ends, ready for the next signal','So the axon terminal can take in more Ca²⁺','So the AP can travel back up the axon later','So the gap junctions can close again'],x:'The target keeps responding as long as NT is bound. Clearing it ends each response, so the target is ready for the next signal.',go:['Y',8],tp:'rem',sl:3},
  {q:'Botulinum toxin stops ACh release from motor neurons. What symptom would you expect?',o:['Muscle weakness or paralysis','Constant muscle spasms','Lockjaw and back spasms','Faster reflexes than normal'],x:'No ACh means no EPSPs in the muscle, so muscles can’t be told to contract: weakness and possibly paralysis.',go:['Y',3],tp:'dis',sl:2},
  {q:'Tetanus toxin blocks inhibitory interneurons. Why do the muscles spasm?',o:['Motor neurons get no IPSPs, so they fire too often','Motor neurons release no ACh onto the muscles','AChE stops working in the muscle synapses','The muscle cells lose their ACh receptors'],x:'Without IPSPs to balance the EPSPs, motor neurons reach threshold over and over, and the muscles they control stay contracted.',go:['U',5],tp:'dis',sl:3},
+ {q:'Botulinum toxin stops vesicles from fusing. Which theme of the synapse does it break?',o:['Release','Action','Removal','Propagation'],x:'Release: with no exocytosis, no NT ever reaches the cleft.',go:['Y',3],tp:'dis',sl:2},
+ {q:'An insecticide blocks AChE. Which theme of the synapse does it break?',o:['Removal','Release','Action','Propagation'],x:'Removal: ACh can’t be broken down, so it keeps acting on the receptors.',go:['Y',8],tp:'rem',sl:2},
  {t:'order',q:'Put the events at a chemical synapse in order. Tap each one in order.',items:['AP reaches the axon terminal','Ca²⁺ rushes into the terminal','NT is released by exocytosis','NT crosses the cleft and binds receptors','Target depolarizes or hyperpolarizes','NT is broken down or reabsorbed'],show:[3,0,5,2,4,1],x:'AP arrives → Ca²⁺ in → exocytosis of NT → NT crosses and binds → EPSP or IPSP → NT removed.',go:['Y',10],tp:'rel',sl:2}];
 
 /* Correct answers are written first in each list above; this places them evenly across A–D (no runs of 3). */
@@ -1000,7 +1020,7 @@ $('rvback').addEventListener('click',()=>{if(rvI>0){rvI--;renderRev();}});
 let scene='P',idx=0,q=0,playing=true,rate=1,T=0;
 const steps=()=>scene==='P'?PCL:scene==='Y'?YCL:UCL;
 const TRY={P:['<b>Watch the + and − signs.</b> Where is the inside of the axon positive right now?','<b>Read the voltage graph right to left.</b> Why does it look like the AP graph from the last lesson?','<b>Predict:</b> what would happen to the bottom AP if one piece of myelin were missing?','<b>Check yourself:</b> why can’t the AP go backward? Why is the myelinated axon faster even though each AP is the same size?'],
- Y:['<b>Follow the order:</b> AP → Ca²⁺ → exocytosis → diffusion → binding → response → removal.','<b>Watch the meter.</b> Does one EPSP reach −55 mV?','<b>Predict:</b> what would happen if Ca²⁺ couldn’t get into the terminal? If AChE stopped working?','<b>Check yourself:</b> how is an electrical synapse different from a chemical one? What decides whether the target depolarizes or hyperpolarizes?'],
+ Y:['<b>Sort every step into a theme:</b> RELEASE (Ca²⁺ in, exocytosis, diffusion), ACTION (binding, EPSP or IPSP), REMOVAL (AChE, reuptake).','<b>Watch the meter.</b> Does one EPSP reach −55 mV?','<b>Predict:</b> what would happen if Ca²⁺ couldn’t get into the terminal? If AChE stopped working?','<b>Check yourself:</b> how is an electrical synapse different from a chemical one? What decides whether the target depolarizes or hyperpolarizes?'],
  U:['<b>Watch each pulse shrink</b> as it travels down a dendrite. What does that tell you about graded potentials?','<b>Compare steps 4 and 6.</b> The same two EPSPs fire. Why is there an AP in one and not the other?','<b>Try the sandbox.</b> What is the fewest number of taps that makes neuron B fire?','<b>Check yourself:</b> how is an EPSP different from an AP? Where are the inputs added up?']};
 const KSV={na:'<circle cx="26" cy="18" r="7" fill="#f08c00" stroke="#fff"/><text x="26" y="21" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">+</text>',k:'<circle cx="26" cy="18" r="7" fill="#7048e8"/>',ca:'<circle cx="26" cy="18" r="7" fill="#2f9e44"/><text x="26" y="21" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">+</text>',cl:'<circle cx="26" cy="18" r="7" fill="#1c7ed6"/><text x="26" y="21" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">−</text>'};
 const KEY={P:[[KSV.na,'Na⁺ ion'],[KSV.k,'K⁺ ion'],['<rect x="4" y="6" width="44" height="24" fill="#ffc0b0"/><rect x="4" y="6" width="44" height="24" fill="none" stroke="#5b6472" stroke-width="2"/>','Red inside: depolarized (inside positive)'],['<rect x="4" y="6" width="44" height="24" fill="#c4def8" stroke="#5b6472" stroke-width="2"/>','Blue inside: at rest or hyperpolarized (inside negative)'],
@@ -1010,7 +1030,7 @@ const KEY={P:[[KSV.na,'Na⁺ ion'],[KSV.k,'K⁺ ion'],['<rect x="4" y="6" width=
 const LIM={P:'This model is simplified and not to scale. The AP is drawn much longer than a real one, and real myelinated axons have many more nodes. Inside the axon, Na⁺ ions don’t travel far: the positive charge is passed along quickly, which is what “spreading” shows. The K⁺ that leaves and the Na⁺ that enters are tiny amounts, so concentrations barely change during one AP.',
  Y:'This model is simplified. A real axon terminal has hundreds of vesicles, and each holds thousands of NT molecules. The whole process takes only a few milliseconds. Common inhibitory NTs include GABA and glycine. Some NTs are both broken down and reabsorbed. Ca²⁺ is pumped back out of the terminal after each AP.',
  U:'This model is simplified. A real neuron can have thousands of synapses, and inputs closer to the axon hillock count for more than distant ones. The EPSP and IPSP sizes here are rounded for clarity. After an AP fires, the inputs that caused it are reset in this model.'};
-function phCol(ph){const m=[['Overview','#5b6472'],['Review','#7048e8'],['Continuous','#5b6472'],['Saltatory','#e8590c'],['Compare','#1f8a4c'],['Electrical','#e8590c'],['Chemical','#2f9e44'],['Postsynaptic','#d6336c'],['Removing','#fd7e14'],['One input','#1f8a4c'],['Summation','#1f8a4c'],['Inhibition','#c92a2a'],['Your turn','#e6a700'],['Recap','#12203a']];for(const [k,c] of m)if(ph.includes(k))return c;return '#8a94a6';}
+function phCol(ph){const m=[['Overview','#5b6472'],['Review','#7048e8'],['Continuous','#5b6472'],['Saltatory','#e8590c'],['Compare','#1f8a4c'],['Electrical','#5b6472'],['Release','#ae3ec9'],['Action','#2b8a3e'],['Removal','#e8590c'],['One input','#1f8a4c'],['Summation','#1f8a4c'],['Inhibition','#c92a2a'],['Your turn','#e6a700'],['Recap','#12203a']];for(const [k,c] of m)if(ph.includes(k))return c;return '#8a94a6';}
 function buildSteps(){const S=steps();let html='',cur=null;S.forEach((s,j)=>{const gname=s.ph.split(' · ')[0];if(gname!==cur){if(cur!==null)html+='</div></div>';cur=gname;html+=`<div class="grp" title="${gname}"><div>`;}
   html+=`<button type="button" class="st" data-i="${j}" style="--pc:${phCol(s.ph)}" aria-label="Step ${j+1}: ${s.ph}, ${s.t}">${j+1}<i></i></button>`;});html+='</div></div>';$('steps').innerHTML=html;
   $('steps').querySelectorAll('.st').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.i)));
@@ -1026,6 +1046,8 @@ function sandHTML(){return `<div class="chal" id="chal">${chalHTML()}</div><div 
 function stepUI(){const S=steps(),s=S[idx];
   $('phs').textContent=s.ph;$('phs').style.setProperty('--pc',phCol(s.ph));$('cnt').textContent=`Step ${idx+1} of ${S.length}`;$('ttl').textContent=s.t;$('say').textContent=s.c;
   $('sandbar').hidden=!s.sand;
+  {const tb=$('themebar');tb.hidden=scene!=='Y';if(scene==='Y'){const cur=yTheme(idx),T=[['rel','RELEASE','#ae3ec9'],['act','ACTION','#2b8a3e'],['rem','REMOVAL','#e8590c']];
+    tb.innerHTML=idx===1?'<em>Electrical synapse: ions flow straight through, so no release, action or removal of NT</em>':T.map(([k,n,c],j)=>`<span class="t ${cur===k?'on':cur==='all'?'lit':''}" style="--c:${c}">${j+1} ${n}</span>`).join('<i>→</i>');}}
   if(s.sand){$('lnk').innerHTML='';$('sandbar').innerHTML=sandHTML();$('sandbar').querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.s;playing=true;if(k==='E1x3'){sbFire('E1');setTimeout(()=>sbFire('E1'),200/rate);setTimeout(()=>sbFire('E1'),400/rate);}else sbFire(k);}));}
   else $('lnk').innerHTML=s.link?esc(s.link):'';
   $('steps').querySelectorAll('.st').forEach((b,j)=>{b.classList.toggle('on',j===idx);b.classList.toggle('done',j<idx);b.setAttribute('aria-current',j===idx?'step':'false');});
@@ -1060,10 +1082,10 @@ const TOPICS=[
   {k:'cont',n:'Continuous propagation', go:cardGo('P',3), gl:'Depolarization spreads'},
   {k:'salt',n:'Myelin & saltatory propagation', go:cardGo('P',7), gl:'The AP jumps node to node'},
   {k:'elec',n:'Electrical vs. chemical synapses', go:cardGo('Y',1), gl:'Electrical synapse'},
-  {k:'rel', n:'NT release: Ca²⁺ & exocytosis', go:cardGo('Y',2), gl:'Ca²⁺ rushes in'},
-  {k:'post',n:'Receptors, EPSPs & IPSPs', go:cardGo('Y',6), gl:'The target depolarizes'},
+  {k:'rel', n:'Release: Ca²⁺ & exocytosis', go:cardGo('Y',2), gl:'Ca²⁺ rushes in'},
+  {k:'post',n:'Action: receptors, EPSPs & IPSPs', go:cardGo('Y',6), gl:'The target depolarizes'},
   {k:'sum', n:'Summation at the axon hillock', go:cardGo('U',2), gl:'Quick EPSPs stack up'},
-  {k:'rem', n:'Removing NT: AChE & reuptake', go:cardGo('Y',8), gl:'AChE splits ACh'},
+  {k:'rem', n:'Removal: AChE & reuptake', go:cardGo('Y',8), gl:'AChE splits ACh'},
   {k:'dis', n:'Synapse disorders & toxins', go:cardGo('Y',3), gl:'Exocytosis (botulism)'}];
 const RV_TOPIC=RQ.map(r=>r.tp), EXT_TOPIC=EXT.map(c=>c.qs.map(r=>r.tp));
 const answered=a=>!!a&&a.ok!==undefined;
@@ -1141,7 +1163,7 @@ function save(){try{localStorage.setItem('synapse-v1',JSON.stringify({sc:scene,i
 const ANIM=sc=>sc==='P'||sc==='Y'||sc==='U';
 function setScene(sc){scene=sc;try{if(location.hash!=='#'+HN[sc])history.replaceState(null,'','#'+HN[sc]);}catch(e){}save();const R=!ANIM(sc);$('secStage').hidden=R;$('secRev').hidden=sc!=='R';$('secExt').hidden=sc!=='E';
   ['P','Y','U','R','E'].forEach(k=>$('tab'+k).setAttribute('aria-selected',sc===k));if(sc!=='E')cancelAnimationFrame(raceRAF);
-  $('sandbar').hidden=true;if(R){playing=false;predHide();$('intro').style.display='none';if(sc==='R')renderRev();else{$('exBrief').dataset.k='';renderExt();}return;}idx=0;buildSteps();go(0);
+  $('sandbar').hidden=true;$('themebar').hidden=true;if(R){playing=false;predHide();$('intro').style.display='none';if(sc==='R')renderRev();else{$('exBrief').dataset.k='';renderExt();}return;}idx=0;buildSteps();go(0);
   if(!seen[sc]&&!window.__noIntro)intro();else{$('intro').style.display='none';}}
 function syncPlay(){const ready=!playing&&q>=1&&idx<steps().length-1;$('play').textContent=playing?'Pause':(ready?'Next ▶':'Play');$('play').classList.toggle('ready',ready);}
 let prev=performance.now();
