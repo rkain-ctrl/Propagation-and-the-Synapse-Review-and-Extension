@@ -440,17 +440,18 @@ function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. 
     seg(s,m,9,col,ol);seg(m,e,6,col,ol);
     for(const b of br||[]){const a=ang+b,v=[Math.cos(D(a)),Math.sin(D(a))],bl=len*.42;seg(m,[m[0]+v[0]*bl,m[1]+v[1]*bl],4.5,col,ol);}};
   const A=[110,250],B=[745,252];
-  dend(A,34,150,62,'#d9c8f2','#7a5aa6',[-38]);dend(A,34,205,70,'#d9c8f2','#7a5aa6',[30]);dend(A,34,240,62,'#d9c8f2','#7a5aa6',[-30]);dend(A,34,118,62,'#d9c8f2','#7a5aa6',[32]);dend(A,34,270,46,'#d9c8f2','#7a5aa6',[]);
-  dend(B,36,192,0,'#d3ecc9','#4f8a4a',[],[643,222]);dend(B,36,180,0,'#d3ecc9','#4f8a4a',[],[649,250]);dend(B,36,168,0,'#d3ecc9','#4f8a4a',[],[643,278]);dend(B,36,240,52,'#d3ecc9','#4f8a4a',[30]);dend(B,36,115,50,'#d3ecc9','#4f8a4a',[-30]);
+  for(const a of [124,161,198,235,272])dend(A,34,a,58,'#d9c8f2','#7a5aa6',[24]);
+  dend(B,36,208,0,'#d3ecc9','#4f8a4a',[],[640,197]);dend(B,36,180,0,'#d3ecc9','#4f8a4a',[],[650,252]);dend(B,36,152,0,'#d3ecc9','#4f8a4a',[],[640,307]);dend(B,36,258,50,'#d3ecc9','#4f8a4a',[24]);dend(B,36,102,50,'#d3ecc9','#4f8a4a',[24]);
   let s=`<defs><radialGradient id="${id}gA" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f3ecfb"/><stop offset="1" stop-color="#c8aeea"/></radialGradient><radialGradient id="${id}gB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef8ea"/><stop offset="1" stop-color="#bfe0b3"/></radialGradient><linearGradient id="${id}gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#eedfb9"/></linearGradient><radialGradient id="${id}gT" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#efc76a"/></radialGradient><filter id="${id}sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="${2*k}" stdDeviation="${3*k}" flood-color="#12203a" flood-opacity=".18"/></filter></defs><g filter="url(#${id}sh)">`+out+fil+'</g>';
-  const soma=(c,r,col,ol,nuc,h0,h1)=>{s+=`<path d="M${P(c[0]+r-6,c[1]-12)} C${P(c[0]+r+14,c[1]-7)} ${P(h0,c[1]-4)} ${P(h1,c[1]-4)} L${P(h1,c[1]+4)} C${P(h0,c[1]+4)} ${P(c[0]+r+14,c[1]+7)} ${P(c[0]+r-6,c[1]+12)} Z" fill="${col}" stroke="${ol}" stroke-width="${2.5*k}"/>`;
-    s+=`<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${r*k}" fill="url(#${id}${col==="#d9c8f2"?'gA':'gB'})" stroke="${ol}" stroke-width="${2.5*k}" filter="url(#${id}sh)"/><path d="M${P(c[0]+r-8,c[1]-10)} C${P(c[0]+r+4,c[1]-6)} ${P(c[0]+r+4,c[1]+6)} ${P(c[0]+r-8,c[1]+10)}" stroke="${col}" stroke-width="${5*k}" fill="none"/>`;
+  const soma=(c,r,col,ol,nuc,h0,h1)=>{const ex=c[0]+Math.sqrt(r*r-144),top=`M${P(ex,c[1]-12)} C${P(c[0]+r+12,c[1]-8)} ${P(h0,c[1]-4)} ${P(h1,c[1]-4)}`,bot=`M${P(ex,c[1]+12)} C${P(c[0]+r+12,c[1]+8)} ${P(h0,c[1]+4)} ${P(h1,c[1]+4)}`;
+    s+=`<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${r*k}" fill="url(#${id}${col==="#d9c8f2"?'gA':'gB'})" stroke="${ol}" stroke-width="${2.5*k}" filter="url(#${id}sh)"/>`;
+    s+=`<path d="M${P(ex-4,c[1]-12)} L${P(ex,c[1]-12)} C${P(c[0]+r+12,c[1]-8)} ${P(h0,c[1]-4)} ${P(h1,c[1]-4)} L${P(h1,c[1]+4)} C${P(h0,c[1]+4)} ${P(c[0]+r+12,c[1]+8)} ${P(ex,c[1]+12)} L${P(ex-4,c[1]+12)} Z" fill="${col}"/><path d="${top}" stroke="${ol}" stroke-width="${2.5*k}" fill="none"/><path d="${bot}" stroke="${ol}" stroke-width="${2.5*k}" fill="none"/>`;
     s+=`<circle cx="${X(c[0]-3)}" cy="${Y(c[1]-2)}" r="${11*k}" fill="${nuc}"/><circle cx="${X(c[0]-6)}" cy="${Y(c[1]-5)}" r="${3.5*k}" fill="#fff" opacity=".6"/>`;};
   /* neuron A: axon, myelin, terminal */
   s+=`<path d="M${P(178,250)} L${P(588,250)}" stroke="#7a5aa6" stroke-width="${10*k}" stroke-linecap="round"/><path d="M${P(178,250)} L${P(588,250)}" stroke="#ead9f7" stroke-width="${6*k}" stroke-linecap="round"/>`;
   for(let j=0;j<6;j++){const x=198+j*64;s+=`<rect x="${X(x)}" y="${Y(237)}" width="${52*k}" height="${26*k}" rx="${13*k}" fill="url(#${id}gM)" stroke="#c4a86c" stroke-width="${1.6*k}" filter="url(#${id}sh)"/>`;}
-  for(const [x,y] of [[622,224],[628,250],[622,276]]){s+=`<path d="M${P(586,250)} Q${P(606,250)} ${P(x-8,y)}" stroke="#7a5aa6" stroke-width="${7*k}" fill="none" stroke-linecap="round"/><path d="M${P(586,250)} Q${P(606,250)} ${P(x-8,y)}" stroke="#ead9f7" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/>`;}
-  s+=[[622,224],[628,250],[622,276]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${9*k}" fill="url(#${id}gT)" stroke="#a88c4a" stroke-width="${2*k}"/>`).join('');
+  for(const [x,y] of [[622,194],[628,250],[622,306]]){s+=`<path d="M${P(586,250)} Q${P(604,250)} ${P(x-6,y)}" stroke="#7a5aa6" stroke-width="${7*k}" fill="none" stroke-linecap="round"/><path d="M${P(586,250)} Q${P(604,250)} ${P(x-6,y)}" stroke="#ead9f7" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/>`;}
+  s+=[[622,194],[628,250],[622,306]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${9*k}" fill="url(#${id}gT)" stroke="#a88c4a" stroke-width="${2*k}"/>`).join('');
   soma(A,34,'#d9c8f2','#7a5aa6','#9a7bc9',168,180);
   /* neuron B: axon */
   s+=`<path d="M${P(810,252)} L${P(892,252)}" stroke="#4f8a4a" stroke-width="${10*k}"/><path d="M${P(810,252)} L${P(892,252)}" stroke="#d3ecc9" stroke-width="${6*k}"/>`;
@@ -461,11 +462,11 @@ function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. 
    <text x="24" y="40" font-size="22" font-weight="800" fill="#1d2a44" font-family="Archivo,sans-serif">Neuron A talks to neuron B</text>
    ${neuronSVG(1,0,0)}
    <g id="hiP"><rect x="196" y="222" width="320" height="56" rx="16" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
-   <g id="hiY"><circle cx="630" cy="250" r="42" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
+   <g id="hiY"><circle cx="630" cy="250" r="66" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
    <g id="hiU"><circle cx="750" cy="252" r="62" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
    <rect id="zP" x="320" y="240" width="40" height="20" fill="none"/><rect id="zY" x="618" y="240" width="22" height="20" fill="none"/><rect id="zU" x="738" y="240" width="30" height="24" fill="none"/>
    <g font-family="Atkinson Hyperlegible,sans-serif" font-size="15" fill="#1d2a44">
-    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L70 181"/><path d="M168 178 L128 232"/><path d="M175 330 L168 252"/><path d="M290 150 L232 242"/><path d="M384 380 L384 260"/><path d="M630 130 L622 216"/><path d="M790 400 L796 253"/><path d="M790 140 L762 222"/></g>
+    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L70 181"/><path d="M168 178 L128 232"/><path d="M175 330 L168 252"/><path d="M290 150 L232 242"/><path d="M384 380 L384 260"/><path d="M630 130 L620 184"/><path d="M790 400 L796 253"/><path d="M790 140 L762 222"/></g>
     <text x="30" y="132" font-weight="700">Dendrites</text>
     <text x="150" y="170" font-weight="700">Cell body</text>
     <text x="130" y="350" font-weight="700">Axon hillock</text><text x="130" y="368" font-size="13" fill="#4a5568">APs start here (−55 mV)</text>
@@ -478,7 +479,7 @@ function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. 
    </g>`;
   $('msvg').innerHTML=`<rect x="2" y="2" width="296" height="146" rx="14" fill="#f2f7fc"/>${neuronSVG(.33,0,-8,'m')}
    <g id="mhP"><rect x="64" y="66" width="130" height="24" rx="8" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
-   <g id="mhY"><circle cx="207" cy="75" r="15" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
+   <g id="mhY"><circle cx="207" cy="75" r="21" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
    <g id="mhU"><circle cx="246" cy="76" r="22" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
    <g font-family="Atkinson Hyperlegible,sans-serif" font-size="12" fill="#1d2a44" font-weight="700"><text x="40" y="128" text-anchor="middle">neuron A</text><text x="130" y="128" text-anchor="middle">axon</text><text x="246" y="128" text-anchor="middle">neuron B</text></g>`;
 }
@@ -515,8 +516,9 @@ function vNode(k,S){if(S==null||S<k)return -70;return apV((S-k)/2.4);}
 function tube(g,y,dim,col){const {L,R,th}=g;cx.save();cx.globalAlpha=dim;const hl=cx.createLinearGradient(0,y-th/2,0,y+th/2);hl.addColorStop(0,'rgba(255,255,255,.45)');hl.addColorStop(.45,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(20,30,60,.08)');cx.fillStyle=hl;cx.fillRect(L,y-th/2,R-L,th);
   const p=new Path2D();p.moveTo(L,y-th/2);p.lineTo(R,y-th/2);p.moveTo(L,y+th/2);p.lineTo(R,y+th/2);bilayer(cx,p,'#7b8494',6);cx.restore();}
 function hillockCap(g,y,dim){const {L,th}=g,r=th*.95,cxs=L-34-r*.35;cx.save();cx.globalAlpha=dim;cx.fillStyle=rgrad(cx,cxs,y,r*1.3,'#cdb6ee');cx.strokeStyle='#7a5aa6';cx.lineWidth=2.5;shadow(cx,true);
-  const cone=new Path2D();cone.moveTo(cxs+r*.6,y-r*.75);cone.bezierCurveTo(L-18,y-th*.62,L-8,y-th/2,L+2,y-th/2);cone.lineTo(L+2,y+th/2);cone.bezierCurveTo(L-8,y+th/2,L-18,y+th*.62,cxs+r*.6,y+r*.75);cone.closePath();
-  cx.fill(cone);cx.stroke(cone);cx.beginPath();cx.arc(cxs,y,r,0,7);cx.fill();shadow(cx,false);cx.stroke();cx.beginPath();cx.moveTo(cxs+r*.6,y-r*.75+1.5);cx.lineTo(cxs+r*.6,y+r*.75-1.5);cx.strokeStyle='#dccbf2';cx.lineWidth=4;cx.stroke();
+  const cone=new Path2D();cone.moveTo(cxs+r*.2,y-r*.75);cone.lineTo(cxs+r*.6,y-r*.75);cone.bezierCurveTo(L-18,y-th*.62,L-8,y-th/2,L+2,y-th/2);cone.lineTo(L+2,y+th/2);cone.bezierCurveTo(L-8,y+th/2,L-18,y+th*.62,cxs+r*.6,y+r*.75);cone.lineTo(cxs+r*.2,y+r*.75);cone.closePath();
+  cx.beginPath();cx.arc(cxs,y,r,0,7);cx.fill();shadow(cx,false);cx.stroke();cx.fillStyle='#d8c6f1';cx.fill(cone);
+  cx.beginPath();cx.moveTo(cxs+r*.6,y-r*.75);cx.bezierCurveTo(L-18,y-th*.62,L-8,y-th/2,L+2,y-th/2);cx.moveTo(cxs+r*.6,y+r*.75);cx.bezierCurveTo(L-18,y+th*.62,L-8,y+th/2,L+2,y+th/2);cx.stroke();
   cx.fillStyle=rgrad(cx,cxs-3,y,r*.32,'#8a68c0');cx.beginPath();cx.arc(cxs-3,y,r*.32,0,7);cx.fill();cx.restore();
   label(cx,'cell body',cxs,y+r+12,'center',css('--soft'),null,11,700);}
 function signs(x,y,th,v,a,both){const pos=v>0;cx.save();cx.globalAlpha=a;cx.font=`700 12px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';
