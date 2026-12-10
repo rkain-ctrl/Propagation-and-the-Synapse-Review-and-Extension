@@ -241,7 +241,7 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
 @media (prefers-reduced-motion:reduce){#intro svg,#intro{transition:none}#introGo,#play.ready{animation:none}.chk li.new,.pulse{animation:none}}
 
 :root{--post:light-dark(#e6f3e0,#18301c);--ecf:light-dark(#eef5fb,#0d1826);--icf:light-dark(#fff4e2,#2a2010);--myel:light-dark(#fbfaf3,#3a3a30)}
-.fig{background:var(--ecf)}
+.fig{background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--ecf) 55%,var(--bg)),var(--ecf))}
 .lists h3 small{font-weight:400}
 .tapfig{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;margin-bottom:10px}
 .tapfig svg{display:block;width:100%;height:auto}
@@ -402,6 +402,12 @@ const cache={};let fno=0,cacheF=-1;
 function css(n){if(cacheF!==fno){for(const k in cache)delete cache[k];cacheF=fno;}if(!(n in cache)){probe.style.color=`var(${n})`;cache[n]=getComputedStyle(probe).color;}return cache[n];}
 const rgba=(c,a)=>c.startsWith('rgba')?c:c.replace('rgb(','rgba(').replace(')',`,${a})`);
 const FONT='"Atkinson Hyperlegible",sans-serif';
+/* rendering helpers: tints, soft shadows, phospholipid-bilayer membranes, shaded spheres */
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=f>0?255:0,k=Math.abs(f);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return `rgb(${r},${g},${b})`;}
+function shadow(c,on,blur,dy){if(on){c.shadowColor='rgba(18,32,58,.18)';c.shadowBlur=blur||10;c.shadowOffsetY=dy==null?3:dy;}else{c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;}}
+function bilayer(c,path,col,w){w=w||7;c.save();c.lineJoin='round';c.lineCap='round';c.strokeStyle=col;c.lineWidth=w;c.stroke(path);c.strokeStyle='rgba(255,252,240,.92)';c.lineWidth=w-4;c.stroke(path);c.restore();}
+function vgrad(c,y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+function rgrad(c,x,y,r,col){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,shade(col,.55));g.addColorStop(1,col);return g;}
 function label(c,s,x,y,al,col,bg,sz,wt){if(!s)return;c.save();c.font=`${wt||700} ${sz||14}px ${FONT}`;c.textAlign=al||'center';c.textBaseline='middle';
   if(bg){const w=c.measureText(s).width,h=(sz||14)+8,x0=al==='left'?x-5:al==='right'?x-w-5:x-w/2-5;c.fillStyle=bg;c.beginPath();c.roundRect(x0,y-h/2,w+10,h,6);c.fill();}
   c.fillStyle=col||css('--ink');c.fillText(s,x,y);c.restore();}
@@ -409,12 +415,12 @@ function arrowLine(c,a,b,col,lw,dash,head){c.save();c.strokeStyle=col;c.fillStyl
   if(head!==false){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=(lw||2)*3.2+4;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-h*Math.cos(an-.45),b[1]-h*Math.sin(an-.45));c.lineTo(b[0]-h*Math.cos(an+.45),b[1]-h*Math.sin(an+.45));c.closePath();c.fill();}c.restore();}
 function callout(c,txt,x,y,tx,ty,col,sz){c.save();c.font=`800 ${sz||13}px ${FONT}`;const w=c.measureText(txt).width+18,h=(sz||13)+12;x=cl(x,w/2+4,W-w/2-4);y=cl(y,h/2+2,H-h/2-2);
   if(tx!=null){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();c.fillStyle=col;c.beginPath();c.arc(tx,ty,3,0,7);c.fill();}
-  c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
+  shadow(c,true,8,2);c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,8);c.fill();shadow(c,false);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
 function banner(c,txt,x,y,bg,fg,sz){c.save();c.font=`800 ${sz||15}px Archivo,sans-serif`;const w=c.measureText(txt).width+22;x=cl(x,w/2+4,W-w/2-4);c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-14,w,28,9);c.fill();c.fillStyle=fg||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.restore();}
 /* ions: Na⁺ orange, K⁺ purple, Ca²⁺ green, Cl⁻ blue */
 const ION={na:['#f08c00','Na⁺'],k:['#7048e8','K⁺'],ca:['#2f9e44','Ca²⁺'],cl:['#1c7ed6','Cl⁻']};
-function ion(c,type,x,y,a,big){if(a<=0)return;const [col]=ION[type],r=big?7:5;c.save();c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();
-  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.2;c.stroke();if(big){c.fillStyle='#fff';c.font=`700 8px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(type==='cl'?'−':'+',x,y+.5);}c.restore();}
+function ion(c,type,x,y,a,big){if(a<=0)return;const [col]=ION[type],r=big?7:5;c.save();c.globalAlpha=a;c.fillStyle=rgrad(c,x,y,r,col);c.beginPath();c.arc(x,y,r,0,7);c.fill();
+  c.strokeStyle=shade(col,-.25);c.lineWidth=1;c.stroke();if(big){c.fillStyle='#fff';c.font=`700 8px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(type==='cl'?'−':'+',x,y+.5);}c.restore();}
 /* membrane-potential colour: blue when negative inside, red when positive */
 function vCol(v,a){const f=cl((v+80)/110);const r=Math.round(mix(196,255,f)),g=Math.round(mix(222,176,f)),b=Math.round(mix(250,160,f));return `rgba(${r},${g},${b},${a==null?1:a})`;}
 function apV(u){if(u<0)return -70;if(u<.12)return mix(-55,30,ease(u/.12));if(u<.45)return mix(30,-80,ease((u-.12)/.33));if(u<1)return mix(-80,-70,(u-.45)/.55);return -70;}
@@ -426,7 +432,7 @@ function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=fig.clientWidth;H=f
 window.addEventListener('resize',()=>{size();lastSide='';});
 
 /* ---------- intro picture and the "you are here" map ---------- */
-function neuronSVG(k,ox,oy){ /* two neurons: A sends, B receives. Every dendrite starts on its cell body. k = scale */
+function neuronSVG(k,ox,oy,id){id=id||'i'; /* two neurons: A sends, B receives. Every dendrite starts on its cell body. k = scale */
   const X=x=>(ox+x*k).toFixed(1),Y=y=>(oy+y*k).toFixed(1),P=(x,y)=>X(x)+' '+Y(y),D=d=>Math.PI*d/180;
   let out='',fil='';
   const seg=(a,b,w,col,ol)=>{out+=`<path d="M${P(a[0],a[1])} L${P(b[0],b[1])}" stroke="${ol}" stroke-width="${(w+3)*k}" stroke-linecap="round"/>`;fil+=`<path d="M${P(a[0],a[1])} L${P(b[0],b[1])}" stroke="${col}" stroke-width="${w*k}" stroke-linecap="round"/>`;};
@@ -436,15 +442,15 @@ function neuronSVG(k,ox,oy){ /* two neurons: A sends, B receives. Every dendrite
   const A=[110,250],B=[745,252];
   dend(A,34,150,62,'#d9c8f2','#7a5aa6',[-38]);dend(A,34,205,70,'#d9c8f2','#7a5aa6',[30]);dend(A,34,240,62,'#d9c8f2','#7a5aa6',[-30]);dend(A,34,118,62,'#d9c8f2','#7a5aa6',[32]);dend(A,34,270,46,'#d9c8f2','#7a5aa6',[]);
   dend(B,36,192,0,'#d3ecc9','#4f8a4a',[],[643,222]);dend(B,36,180,0,'#d3ecc9','#4f8a4a',[],[649,250]);dend(B,36,168,0,'#d3ecc9','#4f8a4a',[],[643,278]);dend(B,36,240,52,'#d3ecc9','#4f8a4a',[30]);dend(B,36,115,50,'#d3ecc9','#4f8a4a',[-30]);
-  let s=out+fil;
+  let s=`<defs><radialGradient id="${id}gA" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f3ecfb"/><stop offset="1" stop-color="#c8aeea"/></radialGradient><radialGradient id="${id}gB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef8ea"/><stop offset="1" stop-color="#bfe0b3"/></radialGradient><linearGradient id="${id}gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#eedfb9"/></linearGradient><radialGradient id="${id}gT" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#efc76a"/></radialGradient><filter id="${id}sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="${2*k}" stdDeviation="${3*k}" flood-color="#12203a" flood-opacity=".18"/></filter></defs><g filter="url(#${id}sh)">`+out+fil+'</g>';
   const soma=(c,r,col,ol,nuc,h0,h1)=>{s+=`<path d="M${P(c[0]+r-6,c[1]-12)} C${P(c[0]+r+14,c[1]-7)} ${P(h0,c[1]-4)} ${P(h1,c[1]-4)} L${P(h1,c[1]+4)} C${P(h0,c[1]+4)} ${P(c[0]+r+14,c[1]+7)} ${P(c[0]+r-6,c[1]+12)} Z" fill="${col}" stroke="${ol}" stroke-width="${2.5*k}"/>`;
-    s+=`<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${r*k}" fill="${col}" stroke="${ol}" stroke-width="${2.5*k}"/><path d="M${P(c[0]+r-8,c[1]-10)} C${P(c[0]+r+4,c[1]-6)} ${P(c[0]+r+4,c[1]+6)} ${P(c[0]+r-8,c[1]+10)}" stroke="${col}" stroke-width="${5*k}" fill="none"/>`;
+    s+=`<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${r*k}" fill="url(#${id}${col==="#d9c8f2"?'gA':'gB'})" stroke="${ol}" stroke-width="${2.5*k}" filter="url(#${id}sh)"/><path d="M${P(c[0]+r-8,c[1]-10)} C${P(c[0]+r+4,c[1]-6)} ${P(c[0]+r+4,c[1]+6)} ${P(c[0]+r-8,c[1]+10)}" stroke="${col}" stroke-width="${5*k}" fill="none"/>`;
     s+=`<circle cx="${X(c[0]-3)}" cy="${Y(c[1]-2)}" r="${11*k}" fill="${nuc}"/><circle cx="${X(c[0]-6)}" cy="${Y(c[1]-5)}" r="${3.5*k}" fill="#fff" opacity=".6"/>`;};
   /* neuron A: axon, myelin, terminal */
   s+=`<path d="M${P(178,250)} L${P(588,250)}" stroke="#7a5aa6" stroke-width="${10*k}" stroke-linecap="round"/><path d="M${P(178,250)} L${P(588,250)}" stroke="#ead9f7" stroke-width="${6*k}" stroke-linecap="round"/>`;
-  for(let j=0;j<6;j++){const x=198+j*64;s+=`<rect x="${X(x)}" y="${Y(237)}" width="${52*k}" height="${26*k}" rx="${13*k}" fill="#fffaf0" stroke="#c9b07a" stroke-width="${1.8*k}"/>`;}
+  for(let j=0;j<6;j++){const x=198+j*64;s+=`<rect x="${X(x)}" y="${Y(237)}" width="${52*k}" height="${26*k}" rx="${13*k}" fill="url(#${id}gM)" stroke="#c4a86c" stroke-width="${1.6*k}" filter="url(#${id}sh)"/>`;}
   for(const [x,y] of [[622,224],[628,250],[622,276]]){s+=`<path d="M${P(586,250)} Q${P(606,250)} ${P(x-8,y)}" stroke="#7a5aa6" stroke-width="${7*k}" fill="none" stroke-linecap="round"/><path d="M${P(586,250)} Q${P(606,250)} ${P(x-8,y)}" stroke="#ead9f7" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/>`;}
-  s+=[[622,224],[628,250],[622,276]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${9*k}" fill="#f6d68a" stroke="#a88c4a" stroke-width="${2*k}"/>`).join('');
+  s+=[[622,224],[628,250],[622,276]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${9*k}" fill="url(#${id}gT)" stroke="#a88c4a" stroke-width="${2*k}"/>`).join('');
   soma(A,34,'#d9c8f2','#7a5aa6','#9a7bc9',168,180);
   /* neuron B: axon */
   s+=`<path d="M${P(810,252)} L${P(892,252)}" stroke="#4f8a4a" stroke-width="${10*k}"/><path d="M${P(810,252)} L${P(892,252)}" stroke="#d3ecc9" stroke-width="${6*k}"/>`;
@@ -453,24 +459,24 @@ function neuronSVG(k,ox,oy){ /* two neurons: A sends, B receives. Every dendrite
 {
   $('isvg').innerHTML=`<rect width="900" height="500" fill="#f2f7fc"/>
    <text x="24" y="40" font-size="22" font-weight="800" fill="#1d2a44" font-family="Archivo,sans-serif">Neuron A talks to neuron B</text>
-   ${neuronSVG(1,10,0)}
+   ${neuronSVG(1,0,0)}
    <g id="hiP"><rect x="196" y="222" width="320" height="56" rx="16" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
    <g id="hiY"><circle cx="630" cy="250" r="42" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
    <g id="hiU"><circle cx="750" cy="252" r="62" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
-   <rect id="zP" x="330" y="240" width="40" height="20" fill="none"/><rect id="zY" x="618" y="240" width="22" height="20" fill="none"/><rect id="zU" x="738" y="240" width="30" height="24" fill="none"/>
+   <rect id="zP" x="320" y="240" width="40" height="20" fill="none"/><rect id="zY" x="618" y="240" width="22" height="20" fill="none"/><rect id="zU" x="738" y="240" width="30" height="24" fill="none"/>
    <g font-family="Atkinson Hyperlegible,sans-serif" font-size="15" fill="#1d2a44">
-    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L66 168"/><path d="M120 132 L118 212"/><path d="M175 330 L172 258"/><path d="M290 150 L250 234"/><path d="M378 380 L382 258"/><path d="M630 130 L630 205"/><path d="M790 400 L800 262"/><path d="M790 140 L760 210"/></g>
+    <g stroke="#6a7486" stroke-width="1.5" fill="none"><path d="M60 140 L70 181"/><path d="M168 178 L128 232"/><path d="M175 330 L168 252"/><path d="M290 150 L232 242"/><path d="M384 380 L384 260"/><path d="M630 130 L622 216"/><path d="M790 400 L796 253"/><path d="M790 140 L762 222"/></g>
     <text x="30" y="132" font-weight="700">Dendrites</text>
-    <text x="96" y="112" font-weight="700">Cell body</text>
+    <text x="150" y="170" font-weight="700">Cell body</text>
     <text x="130" y="350" font-weight="700">Axon hillock</text><text x="130" y="368" font-size="13" fill="#4a5568">APs start here (−55 mV)</text>
     <text x="250" y="120" font-weight="700">Myelin sheath</text><text x="250" y="138" font-size="13" fill="#4a5568">insulates the axon</text>
-    <text x="330" y="400" font-weight="700">Node of Ranvier</text><text x="330" y="418" font-size="13" fill="#4a5568">gaps where ions can cross</text>
+    <circle cx="384" cy="250" r="8" fill="none" stroke="#1d2a44" stroke-width="2"/><text x="330" y="400" font-weight="700">Node of Ranvier</text><text x="330" y="418" font-size="13" fill="#4a5568">gaps where ions can cross</text>
     <text x="560" y="100" font-weight="700">Synapse</text><text x="560" y="118" font-size="13" fill="#4a5568">axon terminal → neuron B</text>
     <text x="770" y="112" font-weight="700">Neuron B</text><text x="770" y="130" font-size="13" fill="#4a5568">adds up its inputs</text>
     <text x="736" y="422" font-weight="700">B’s axon hillock</text>
     <path d="M200 470 L560 470" stroke="#c92a2a" stroke-width="3" fill="none"/><path d="M560 470 l-12 -7 v14z" fill="#c92a2a"/><text x="380" y="460" text-anchor="middle" font-size="13" font-weight="700" fill="#c92a2a">the AP travels one way: hillock → terminal</text>
    </g>`;
-  $('msvg').innerHTML=`<rect x="2" y="2" width="296" height="146" rx="14" fill="#f2f7fc"/>${neuronSVG(.33,0,-8)}
+  $('msvg').innerHTML=`<rect x="2" y="2" width="296" height="146" rx="14" fill="#f2f7fc"/>${neuronSVG(.33,0,-8,'m')}
    <g id="mhP"><rect x="64" y="66" width="130" height="24" rx="8" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
    <g id="mhY"><circle cx="207" cy="75" r="15" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
    <g id="mhU"><circle cx="246" cy="76" r="22" fill="rgba(230,167,0,.18)" stroke="#e6a700" stroke-width="3" class="pulse"/></g>
@@ -506,11 +512,12 @@ function pState(i,q){const g=pgeo(),{L,R,Lt,sp}=g;let F=null,S=null,spread=0;
   return{F,S,spread};}
 function vTop(x,F,spreadAhead,g){if(F==null)return -70;const d=F-x;if(d<0){const w=g.sp*(.28+.14*spreadAhead);return d<-w?-70:-70+15*Math.pow(1+d/w,1.6);}return apV(d/g.Lt);}
 function vNode(k,S){if(S==null||S<k)return -70;return apV((S-k)/2.4);}
-function tube(g,y,dim,col){const {L,R,th}=g;cx.save();cx.globalAlpha=dim;cx.strokeStyle='#6b7280';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(L,y-th/2);cx.lineTo(R,y-th/2);cx.moveTo(L,y+th/2);cx.lineTo(R,y+th/2);cx.stroke();cx.restore();}
-function hillockCap(g,y,dim){const {L,th}=g,r=th*.95,cxs=L-34-r*.35;cx.save();cx.globalAlpha=dim;cx.fillStyle='#d9c8f2';cx.strokeStyle='#7a5aa6';cx.lineWidth=2.5;
+function tube(g,y,dim,col){const {L,R,th}=g;cx.save();cx.globalAlpha=dim;const hl=cx.createLinearGradient(0,y-th/2,0,y+th/2);hl.addColorStop(0,'rgba(255,255,255,.45)');hl.addColorStop(.45,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(20,30,60,.08)');cx.fillStyle=hl;cx.fillRect(L,y-th/2,R-L,th);
+  const p=new Path2D();p.moveTo(L,y-th/2);p.lineTo(R,y-th/2);p.moveTo(L,y+th/2);p.lineTo(R,y+th/2);bilayer(cx,p,'#7b8494',6);cx.restore();}
+function hillockCap(g,y,dim){const {L,th}=g,r=th*.95,cxs=L-34-r*.35;cx.save();cx.globalAlpha=dim;cx.fillStyle=rgrad(cx,cxs,y,r*1.3,'#cdb6ee');cx.strokeStyle='#7a5aa6';cx.lineWidth=2.5;shadow(cx,true);
   const cone=new Path2D();cone.moveTo(cxs+r*.6,y-r*.75);cone.bezierCurveTo(L-18,y-th*.62,L-8,y-th/2,L+2,y-th/2);cone.lineTo(L+2,y+th/2);cone.bezierCurveTo(L-8,y+th/2,L-18,y+th*.62,cxs+r*.6,y+r*.75);cone.closePath();
-  cx.fill(cone);cx.stroke(cone);cx.beginPath();cx.arc(cxs,y,r,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(cxs+r*.6,y-r*.75+1.5);cx.lineTo(cxs+r*.6,y+r*.75-1.5);cx.strokeStyle='#d9c8f2';cx.lineWidth=4;cx.stroke();
-  cx.fillStyle='#9a7bc9';cx.beginPath();cx.arc(cxs-3,y,r*.32,0,7);cx.fill();cx.restore();
+  cx.fill(cone);cx.stroke(cone);cx.beginPath();cx.arc(cxs,y,r,0,7);cx.fill();shadow(cx,false);cx.stroke();cx.beginPath();cx.moveTo(cxs+r*.6,y-r*.75+1.5);cx.lineTo(cxs+r*.6,y+r*.75-1.5);cx.strokeStyle='#dccbf2';cx.lineWidth=4;cx.stroke();
+  cx.fillStyle=rgrad(cx,cxs-3,y,r*.32,'#8a68c0');cx.beginPath();cx.arc(cxs-3,y,r*.32,0,7);cx.fill();cx.restore();
   label(cx,'cell body',cxs,y+r+12,'center',css('--soft'),null,11,700);}
 function signs(x,y,th,v,a,both){const pos=v>0;cx.save();cx.globalAlpha=a;cx.font=`700 12px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';
   const out=pos?'−':'+',inn=pos?'+':'−',co=pos?'#1c64c4':'#d9485f',ci=pos?'#d9485f':'#1c64c4';
@@ -537,8 +544,8 @@ function drawBotAxon(g,S,t,dim,showLabels){const {L,R,th,yB:y,nodes,sp}=g;naChan
   cx.restore();tube(g,y,dim);hillockCap(g,y,dim);
   for(let k=0;k<7;k++){const x=nodes[k],v=vNode(k,S),u=S==null||S<k?-1:(S-k)/2.4;signs(x,y,th,v,dim,true);naChan(x+(k===0?6:0),y,th,u>=0&&u<U_ABS0?1:u>=U_ABS0&&u<U_ABS1?2:0,dim);
     if(u>=0&&u<U_ABS0&&dim>.5){for(const s of [-1,1]){const p=fr(t*1.6+k*.31+(s>0?.5:0));ion(cx,'na',x,y+s*(th/2+16-p*24),dim*Math.sin(p*Math.PI));}}}
-  cx.save();cx.globalAlpha=dim;for(let k=0;k<6;k++){const x0=nodes[k]+9,x1=nodes[k+1]-9,h=th+22,r=h/2;cx.fillStyle=css('--myel');cx.strokeStyle='#c9b07a';cx.lineWidth=2;cx.beginPath();cx.roundRect(x0,y-h/2,x1-x0,h,r);cx.fill();cx.stroke();
-    cx.strokeStyle='rgba(201,176,122,.45)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x0+r*.7,y-h/2+5);cx.lineTo(x1-r*.7,y-h/2+5);cx.stroke();}cx.restore();
+  cx.save();cx.globalAlpha=dim;for(let k=0;k<6;k++){const x0=nodes[k]+9,x1=nodes[k+1]-9,h=th+22,r=h/2;cx.fillStyle=vgrad(cx,y-h/2,y+h/2,'#fffdf6','#efe2bf');cx.strokeStyle='#c4a86c';cx.lineWidth=1.8;shadow(cx,true,8,2);cx.beginPath();cx.roundRect(x0,y-h/2,x1-x0,h,r);cx.fill();shadow(cx,false);cx.stroke();
+    cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x0+r*.8,y-h/2+5);cx.lineTo(x1-r*.8,y-h/2+5);cx.stroke();cx.strokeStyle='rgba(196,168,108,.35)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x0+r*.8,y+h/2-6);cx.lineTo(x1-r*.8,y+h/2-6);cx.stroke();}cx.restore();
   /* jump arcs */
   if(S!=null){for(let k=0;k<6;k++){const f=S-k;if(f<=0)continue;const a=f<1?1:Math.max(0,1-(f-1)*1.4);if(a<=0)continue;const x0=nodes[k],x1=nodes[k+1],grow=seg(Math.min(f,1),0,.95);
     cx.save();cx.globalAlpha=a*dim;cx.strokeStyle='#e8590c';cx.lineWidth=3;cx.beginPath();const n=24;for(let j=0;j<=n*grow;j++){const s=j/n,xx=mix(x0,x1,s),yy=y-th/2-16-Math.sin(s*Math.PI)*th*.75;j?cx.lineTo(xx,yy):cx.moveTo(xx,yy);}cx.stroke();
@@ -575,7 +582,7 @@ function drawProp(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
 }
     if(i===9){banner(cx,'every patch fires → slower',W*.55,yT+th/2+36,'#5b6472');banner(cx,'only the nodes fire → faster',W*.55,yB+th/2+40,'#e8590c');arrowLine(cx,[L+30,H*.5],[R-30,H*.5],'#c92a2a',3);label(cx,'one way only: refractory patches behind the AP can’t fire',W/2,H*.5-14,'center','#c92a2a',rgba(css('--bg'),.9),12,700);}}
   if(i===0){arrowLine(cx,[R-120,H*.5],[R-20,H*.5],'#c92a2a',3);label(cx,'to the axon terminal',R-70,H*.5-14,'center','#c92a2a',null,12,700);
-    const p=.5+.5*Math.sin(t*5);cx.save();cx.globalAlpha=.35+.4*p;cx.fillStyle='#ff6b6b';for(const y of [yT,yB]){cx.beginPath();cx.arc(L-14,y,10+4*p,0,7);cx.fill();}cx.restore();label(cx,'AP fires at the hillock',L+6,H*.5,'left','#c92a2a',null,12,700);}
+    const p=.5+.5*Math.sin(t*5);cx.save();cx.globalAlpha=.35+.4*p;cx.fillStyle='#ff6b6b';for(const y of [yT,yB]){cx.beginPath();cx.arc(L-14,y,10+4*p,0,7);cx.fill();}cx.restore();callout(cx,'AP fires at the hillock',L+110,yT+th/2+30,L-6,yT+th/2-4,'#c92a2a',12);}
 }
 
 /* =====================================================================
@@ -618,10 +625,10 @@ function ntPos(G,j,i,q,t){const v=Math.floor(j/6),s=j%6,r1=hsh(j),r2=hsh(j+50),r
   if(i===9){const ct=.08+r3*.45,f=lin(q,ct,ct+.4),tr=[G.TR,G.yb],inside=[G.TR+(r1-.5)*30,G.yb-30-r2*30];
     const p=f<.6?[mix(D[0],tr[0],seg(f,0,.6)),mix(D[1],tr[1]+6,seg(f,0,.6))]:[mix(tr[0],inside[0],seg(f,.6,1)),mix(tr[1],inside[1],seg(f,.6,1))];return{p,a:1-lin(f,.85,1)};}
   return{p:D,a:1};}
-function nt(c,x,y,col,a,sz){if(a<=0)return;sz=sz||6;c.save();c.globalAlpha=a;c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(x,y-sz);c.lineTo(x+sz,y);c.lineTo(x,y+sz);c.lineTo(x-sz,y);c.closePath();c.fill();c.stroke();c.restore();}
+function nt(c,x,y,col,a,sz){if(a<=0)return;sz=sz||6;c.save();c.globalAlpha=a;c.fillStyle=col;c.strokeStyle=shade(col,-.3);c.lineWidth=1;c.beginPath();c.moveTo(x,y-sz);c.lineTo(x+sz,y);c.lineTo(x,y+sz);c.lineTo(x-sz,y);c.closePath();c.fill();c.stroke();c.restore();}
 function meter(G,v,lab){const {mx,my0,my1}=G,w=cl(W*.045,22,34),vy=u=>mix(my1,my0,(u+90)/130);cx.save();
-  cx.fillStyle=rgba(css('--bg'),.9);cx.strokeStyle=css('--line');cx.lineWidth=1.5;cx.beginPath();cx.roundRect(mx-w/2,my0,w,my1-my0,8);cx.fill();cx.stroke();
-  cx.fillStyle=vCol(v,1);cx.beginPath();cx.roundRect(mx-w/2+3,Math.min(vy(v),vy(-90)),w-6,Math.abs(vy(-90)-vy(v)),5);cx.fill();
+  shadow(cx,true,8,2);cx.fillStyle=rgba(css('--bg'),.95);cx.beginPath();cx.roundRect(mx-w/2,my0,w,my1-my0,w/2);cx.fill();shadow(cx,false);cx.strokeStyle=css('--line');cx.lineWidth=1;cx.stroke();
+  {const y0=Math.min(vy(v),vy(-90)),hh=Math.abs(vy(-90)-vy(v));const mg=cx.createLinearGradient(mx-w/2,0,mx+w/2,0);mg.addColorStop(0,vCol(v,1));mg.addColorStop(.5,shade('#ffffff',0));mg.addColorStop(1,vCol(v,1));cx.fillStyle=vCol(v,1);cx.beginPath();cx.roundRect(mx-w/2+4,y0,w-8,hh,(w-8)/2);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(mx-w/2+7,y0+4,3,Math.max(0,hh-8));}
   for(const [u,s,col] of [[-70,'−70','#5a6680'],[-55,'−55','#c92a2a'],[30,'+30','#5a6680']]){cx.strokeStyle=col;cx.setLineDash(u===-55?[4,3]:[]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-w/2-4,vy(u));cx.lineTo(mx+w/2+4,vy(u));cx.stroke();cx.setLineDash([]);label(cx,s,mx-w/2-6,vy(u),'right',col,null,11,700);}
   cx.restore();label(cx,`${Math.round(v)} mV`,mx,my0-10,'center',v>=-55?'#c92a2a':css('--ink'),null,13,800);label(cx,lab||'target cell',mx,my1+11,'center',css('--soft'),null,11,700);}
 function terminalPath(G){const {mid,bw,top,yb}=G,x0=mid-bw/2,x1=mid+bw/2,sw=bw*.16,r=bw*.3;const p=new Path2D();
@@ -630,23 +637,24 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   const vT=yV(i,q);
   if(i===1){drawElectrical(G,q,t,vT);meter(G,vT);return;}
   /* postsynaptic cell */
-  cx.fillStyle=css('--post');cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);cx.fillStyle=vCol(vT,.35);cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);
-  cx.strokeStyle='#4f8a4a';cx.lineWidth=3;cx.beginPath();cx.moveTo(G.sx0-10,yp);cx.lineTo(G.sx1+10,yp);cx.stroke();
+  cx.fillStyle=vgrad(cx,yp,H,'#e9f6e4','#cfe8c6');cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);cx.fillStyle=vCol(vT,.3);cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);
+  {const m=new Path2D();m.moveTo(G.sx0-10,yp);m.lineTo(G.sx1+10,yp);bilayer(cx,m,'#5a9a52',7);}
   /* terminal */
   const tp=terminalPath(G),dep=i===0?seg(q,.75,.95):i===2?1-seg(q,.6,1)*.6:i===3?.4*(1-q):0;
-  cx.fillStyle=css('--icf');cx.fill(tp);if(dep>0){cx.fillStyle=`rgba(255,120,110,${.25*dep})`;cx.fill(tp);}cx.strokeStyle=dep>.3?'#d9480f':'#a88c4a';cx.lineWidth=3;cx.stroke(tp);
+  shadow(cx,true,14,4);cx.fillStyle=vgrad(cx,top,yb,'#fffaf0','#fbe8c4');cx.fill(tp);shadow(cx,false);if(dep>0){cx.fillStyle=`rgba(255,120,110,${.22*dep})`;cx.fill(tp);}bilayer(cx,tp,dep>.3?'#d9480f':'#b8975a',7);
   /* AP coming down the stalk */
   const apf=i===0?lin(q,.25,.8):i===2?.8+lin(q,0,.2)*.2:-1;if(apf>=0&&apf<1){const y=mix(-10,top+H*.05,apf);const gr=cx.createRadialGradient(mid,y,2,mid,y,bw*.12);gr.addColorStop(0,'rgba(255,90,80,.9)');gr.addColorStop(1,'rgba(255,90,80,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(mid,y,bw*.12,0,7);cx.fill();}
   /* Ca²⁺ channels */
-  for(const x of G.CA){const open=i>=2&&i<=3;cx.fillStyle=open?'#2f9e44':'#8fcf9a';cx.fillRect(x-9,yb-7,6,14);cx.fillRect(x+3,yb-7,6,14);if(!open){cx.fillStyle='#6fae79';cx.fillRect(x-3,yb-5,6,10);}}
+  for(const x of G.CA){const open=i>=2&&i<=3,gp=open?4:1.5,col=open?'#37b24d':'#8fcf9a';for(const s of [-1,1]){const x0=s<0?x-gp-8:x+gp;cx.fillStyle=vgrad(cx,yb-9,yb+9,shade(col,.4),col);cx.strokeStyle=shade(col,-.35);cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x0,yb-10,8,20,4);cx.fill();cx.stroke();}}
   /* transporters */
-  const showT=i>=8;if(showT){for(const [x,col] of [[G.TL,'#e8590c'],[G.TR,'#0c8599']]){cx.fillStyle=col;cx.beginPath();cx.roundRect(x-10,yb-9,20,18,6);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-2,yb-9,4,18);}}
+  const showT=i>=8;if(showT){for(const [x,col] of [[G.TL,'#e8590c'],[G.TR,'#0c8599']]){cx.fillStyle=vgrad(cx,yb-11,yb+11,shade(col,.35),col);cx.strokeStyle=shade(col,-.3);cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-11,yb-11,22,22,8);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();cx.roundRect(x-2,yb-11,4,22,2);cx.fill();}}
   /* receptors */
-  const open=yRec(i,q),inhib=i===7;G.RX.forEach((x,r)=>{const o=r<open;cx.fillStyle=inhib?'#748ffc':'#94d82d';cx.strokeStyle=inhib?'#364fc7':'#5c940d';cx.lineWidth=1.5;
-    const gap=o?7:2;cx.beginPath();cx.roundRect(x-gap-12,yp-8,12,22,4);cx.fill();cx.stroke();cx.beginPath();cx.roundRect(x+gap,yp-8,12,22,4);cx.fill();cx.stroke();});
+  const open=yRec(i,q),inhib=i===7;G.RX.forEach((x,r)=>{const o=r<open,col=inhib?'#748ffc':'#82c91e';cx.strokeStyle=shade(col,-.4);cx.lineWidth=1.3;
+    const gap=o?6:1.5;for(const s of [-1,1]){const x0=s<0?x-gap-12:x+gap;cx.fillStyle=vgrad(cx,yp-12,yp+14,shade(col,.45),col);cx.beginPath();cx.roundRect(x0,yp-12,12,26,[6,6,4,4]);cx.fill();cx.stroke();}
+    if(o){cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(x-gap+1,yp-10,gap*2-2,22);}});
   /* vesicles */
   const vesCol='#f3d9fa';for(let v=0;v<6;v++){if(v<4&&(i>3||(i===3&&q>.6)))continue;const p=v<4?vesPos(G,v,i,q):G.V0[v];let r=vr;if(v<4&&i===3)r=vr*(1-seg(q,.45,.6)*.5);
-    cx.fillStyle=vesCol;cx.strokeStyle='#ae3ec9';cx.lineWidth=2;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke();
+    const vg=cx.createRadialGradient(p[0]-r*.3,p[1]-r*.35,r*.1,p[0],p[1],r);vg.addColorStop(0,'#fff6ff');vg.addColorStop(1,'#efd2f7');cx.fillStyle=vg;cx.strokeStyle='#b46ad0';cx.lineWidth=2.2;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke();
     if(v>=4)for(let s=0;s<6;s++){const an=s/6*6.283+v;nt(cx,p[0]+Math.cos(an)*vr*.5,p[1]+Math.sin(an)*vr*.5,'#d6336c',1,4);}}
   /* Ca²⁺ ions */
   const nCa=yCa(i,q);for(let j=0;j<10;j++){const ch=G.CA[j%2],r1=hsh(j+7),r2=hsh(j+17);const start=[ch+(r1-.5)*40,yb+14+r2*(yp-yb-28)],end=[ch+(j%2?-1:1)*(10+r1*bw*.12),yb-16-r2*H*.08];
@@ -672,7 +680,7 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   if(i===6)L('ACh receptors (channels)',G.RX[0],yp+28,'center','#4a7a0c');
   if(i===7){CO('Cl⁻ in → IPSP (more negative)',mid,yp+50,G.RX[2],yp+16,'#364fc7');banner(cx,'A different, inhibitory synapse',mid,top+H*.03,'#5f3dc4');}
   if(i===6)CO('Na⁺ in → EPSP (less negative)',G.RX[2]+30,yp+50,G.RX[2],yp+16,'#d9480f');
-  if(i===8){CO('AChE splits ACh',mid,yb-40,mid+bw*.05,(yb+yp)/2,'#c2410c');L('choline recycled',G.TL,yb-50,'center','#c2255c');}
+  if(i===8){CO('AChE splits ACh',mid,yb-40,mid-bw*.05,mix(yb,yp,.55),'#c2410c');L('choline recycled',G.TL,yb-50,'center','#c2255c');}
   if(i===9){banner(cx,'Another NT: reuptake',mid,top+H*.03,'#0c8599');CO('carried back in: reuptake',G.TR-40,yb-56,G.TR,yb-6,'#0c8599');}
 
   if(i===10){const b=(n,x,y)=>{cx.fillStyle='#12203a';cx.beginPath();cx.arc(x,y,12,0,7);cx.fill();label(cx,String(n),x,y+1,'center','#fff',null,13,800);};
@@ -680,9 +688,9 @@ function drawSyn(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   meter(G,vT);}
 function drawElectrical(G,q,t,vT){const {mid,bw,top}=G,yb=H*.5,yp=H*.54,ink=css('--ink');
   const ap1=lin(q,.0,.35),depA=q<.15?0:1-lin(q,.7,1),depB=q<.42?0:1-lin(q,.85,1);
-  cx.fillStyle=css('--post');cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);cx.fillStyle=`rgba(255,120,110,${.35*depB})`;cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);
-  cx.strokeStyle='#4f8a4a';cx.lineWidth=3;cx.beginPath();cx.moveTo(G.sx0-10,yp);cx.lineTo(G.sx1+10,yp);cx.stroke();
-  const tp=terminalPath({...G,yb});cx.fillStyle=css('--icf');cx.fill(tp);cx.fillStyle=`rgba(255,120,110,${.3*depA})`;cx.fill(tp);cx.strokeStyle='#a88c4a';cx.lineWidth=3;cx.stroke(tp);
+  cx.fillStyle=vgrad(cx,yp,H,'#e9f6e4','#cfe8c6');cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);cx.fillStyle=`rgba(255,120,110,${.3*depB})`;cx.fillRect(G.sx0-10,yp,G.sx1-G.sx0+20,H-yp);
+  {const m=new Path2D();m.moveTo(G.sx0-10,yp);m.lineTo(G.sx1+10,yp);bilayer(cx,m,'#5a9a52',7);}
+  const tp=terminalPath({...G,yb});shadow(cx,true,14,4);cx.fillStyle=vgrad(cx,top,yb,'#fffaf0','#fbe8c4');cx.fill(tp);shadow(cx,false);cx.fillStyle=`rgba(255,120,110,${.28*depA})`;cx.fill(tp);bilayer(cx,tp,'#b8975a',7);
   if(ap1<1){const y=mix(-10,top+H*.08,ap1);const gr=cx.createRadialGradient(mid,y,2,mid,y,bw*.12);gr.addColorStop(0,'rgba(255,90,80,.9)');gr.addColorStop(1,'rgba(255,90,80,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(mid,y,bw*.12,0,7);cx.fill();}
   for(let k=0;k<5;k++){const x=mid+(k-2)*bw*.16;cx.fillStyle='#ffd8a8';cx.strokeStyle='#e8590c';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x-11,yb-10,22,yp-yb+20,5);cx.fill();cx.stroke();cx.fillStyle=css('--icf');cx.fillRect(x-3.5,yb-10,7,yp-yb+20);
     if(q>.2&&q<.8)for(let j=0;j<2;j++){const p=fr(t*1.2+k*.21+j*.5);ion(cx,'na',x,mix(yb-40,yp+40,p),Math.sin(p*Math.PI),true);}}
@@ -729,16 +737,16 @@ function drawSum(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   /* tapered dendrites, all starting on the cell body */
   const tw=cl(r*.32,10,22),poly=k=>{const L=[],Rr=[];for(let j=0;j<=24;j++){const s0=j/24,p=dPt(G,k,s0),q2=dPt(G,k,Math.min(1,s0+.01)),q1=dPt(G,k,Math.max(0,s0-.01)),dx=q2[0]-q1[0],dy=q2[1]-q1[1],n=Math.hypot(dx,dy)||1,w=mix(5,tw,s0*s0)/2;L.push([p[0]-dy/n*w,p[1]+dx/n*w]);Rr.push([p[0]+dy/n*w,p[1]-dx/n*w]);}
     const P2=new Path2D();L.concat(Rr.reverse()).forEach((p,j)=>j?P2.lineTo(p[0],p[1]):P2.moveTo(p[0],p[1]));P2.closePath();return P2;};
-  const dps=['E1','E2','E3','I1'].map(poly);cx.fillStyle='#d3ecc9';cx.strokeStyle='#4f8a4a';cx.lineWidth=2;cx.lineJoin='round';dps.forEach(p=>{cx.fill(p);cx.stroke(p);});
+  const dps=['E1','E2','E3','I1'].map(poly);cx.fillStyle='#cfe8c6';cx.strokeStyle='#4f8a4a';cx.lineWidth=2;cx.lineJoin='round';shadow(cx,true,10,3);dps.forEach(p=>cx.fill(p));shadow(cx,false);dps.forEach(p=>cx.stroke(p));
   /* cell body + hillock + axon as one outline */
   const body=new Path2D();body.arc(sx,sy,r,0,7);const hl=new Path2D();hl.moveTo(sx+r*.8,sy-r*.6);hl.bezierCurveTo(sx+r*1.15,sy-r*.3,hx-12,sy-9,hx,sy-9);hl.lineTo(W+4,sy-9);hl.lineTo(W+4,sy+9);hl.lineTo(hx,sy+9);hl.bezierCurveTo(hx-12,sy+9,sx+r*1.15,sy+r*.3,sx+r*.8,sy+r*.6);hl.closePath();
-  cx.lineWidth=3;cx.fillStyle='#d3ecc9';cx.stroke(body);cx.stroke(hl);dps.forEach(p=>cx.fill(p));cx.fill(body);cx.fill(hl);
+  cx.lineWidth=2.5;shadow(cx,true,12,3);cx.fillStyle='#cfe8c6';cx.fill(body);cx.fill(hl);shadow(cx,false);cx.stroke(body);cx.stroke(hl);cx.fillStyle='#cfe8c6';dps.forEach(p=>cx.fill(p));cx.fill(hl);cx.fillStyle=rgrad(cx,sx,sy,r*1.2,'#c4e3b9');cx.fill(body);
   /* hillock colour */
   cx.save();cx.clip(hl);cx.fillStyle=vCol(N.v,.95);cx.fillRect(sx+r*.75,sy-r,hx-sx-r*.75+2,2*r);cx.restore();
   cx.fillStyle=vCol(N.v,.35);cx.beginPath();cx.arc(sx,sy,r-2,0,7);cx.fill();
-  cx.fillStyle='#7fb573';cx.beginPath();cx.arc(sx-3,sy-3,r*.3,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(sx-6,sy-7,r*.09,0,7);cx.fill();
+  cx.fillStyle=rgrad(cx,sx-3,sy-3,r*.3,'#6fa863');cx.beginPath();cx.arc(sx-3,sy-3,r*.3,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(sx-6,sy-7,r*.09,0,7);cx.fill();
   /* synapse terminals */
-  for(const k of ['E1','E2','E3','I1']){const p=G.K[k],col=SYN[k].c,fired=N.ev.filter(e=>e.s===k&&N.t-e.t>=0&&N.t-e.t<.25).length;cx.fillStyle=k==='I1'?'#ffe3e3':'#e6f8e9';cx.strokeStyle=col;cx.lineWidth=fired?5:2.5;cx.beginPath();cx.arc(p[0],p[1],cl(r*.33,15,24),0,7);cx.fill();cx.stroke();
+  for(const k of ['E1','E2','E3','I1']){const p=G.K[k],col=SYN[k].c,fired=N.ev.filter(e=>e.s===k&&N.t-e.t>=0&&N.t-e.t<.25).length;const kr=cl(r*.33,15,24);shadow(cx,true,8,2);cx.fillStyle=rgrad(cx,p[0],p[1],kr,k==='I1'?'#ffd6d6':'#d6f5dc');cx.strokeStyle=col;cx.lineWidth=fired?5:2.5;cx.beginPath();cx.arc(p[0],p[1],kr,0,7);cx.fill();shadow(cx,false);cx.stroke();
     label(cx,k,p[0],p[1]+1,'center',col,null,13,800);}
   /* travelling graded potentials */
   for(const e of N.ev){const s=(N.t-e.t)/DEL;if(s<0||s>1.15)continue;const p=dPt(G,e.s,Math.min(s,1)),col=SYN[e.s].c,rad=mix(16,7,Math.min(s,1)),a=mix(.95,.4,Math.min(s,1))*(s>1?1-(s-1)/.15:1);
@@ -755,7 +763,7 @@ function drawEnU(i,q){ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,EW,EH);c
   const tx=t=>mix(x0,x1,(t-T0)/(T1-T0));
   ex.font=`700 11px ${FONT}`;ex.textBaseline='middle';
   for(const [v,s,col,dash] of [[-55,'−55 threshold','#c92a2a',[5,4]],[-70,'−70 rest',soft,[2,3]],[30,'+30',soft,[2,3]]]){ex.strokeStyle=col;ex.setLineDash(dash);ex.lineWidth=1.2;ex.beginPath();ex.moveTo(x0,vy(v));ex.lineTo(x1,vy(v));ex.stroke();ex.fillStyle=col;ex.textAlign='left';if(v<0)ex.fillText(s,x1-ex.measureText(s).width-2,vy(v)-7);ex.textAlign='right';ex.fillText(s.split(' ')[0],x0-5,vy(v));}ex.setLineDash([]);
-  ex.textAlign='left';ex.fillStyle=soft;ex.fillText('voltage at the axon hillock (mV)',x0+6,y0+6);
+  {const tt='voltage at the axon hillock (mV)';ex.font=`700 11px ${FONT}`;const tw=ex.measureText(tt).width;ex.fillStyle=css('--panel');ex.fillRect(x0+4,y0-2,tw+8,15);ex.textAlign='left';ex.fillStyle=soft;ex.fillText(tt,x0+8,y0+6);}
   {const seen={};for(const e of evs){if(e.t<T0)continue;const k=Math.round(e.t*50),n=seen[k]=(seen[k]||0)+1;ex.fillStyle=SYN[e.s].c;ex.fillRect(tx(e.t)-1+(n-1)*5,y1,3,8);}}
   ex.strokeStyle='#c92a2a';ex.lineWidth=2.4;ex.beginPath();let st=false;for(const [t,v] of pts){if(t<T0)continue;const X=tx(t),Y=vy(v);st?ex.lineTo(X,Y):ex.moveTo(X,Y);st=true;}ex.stroke();
   if(!UCL[i].sand&&UCL[i].ev.length&&!uTrace(i).ap.length&&pts.length){let pk=pts[0];for(const p of pts)if(Math.abs(p[1]+70)>Math.abs(pk[1]+70))pk=p;const last=pts[pts.length-1];if(last[0]>pk[0]+.15&&Math.abs(pk[1]+70)>2){const up=pk[1]>-70;ex.fillStyle=up?'#1f8a4c':'#c92a2a';ex.font=`800 12px ${FONT}`;ex.textAlign='left';ex.fillText(`peak ${Math.round(pk[1])} mV${up?': below threshold':''}`,tx(pk[0])+14,up?vy(-55)-9:vy(pk[1])+10);}}}
@@ -792,7 +800,7 @@ const SV=(w,h,lab,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${
 const FIG_BOT=SV(400,200,'Graph: APs reaching the terminal stay at 100 percent for 24 hours after the toxin, while muscle force falls from 100 percent to about 5 percent',
  `<path d="M50 20 L50 150 L385 150" stroke="#4a5568" stroke-width="1.5" fill="none"/>${[0,50,100].map(v=>`<text x="44" y="${150-v*1.2+4}" font-size="11" text-anchor="end" fill="#4a5568">${v}%</text><path d="M50 ${150-v*1.2} L385 ${150-v*1.2}" stroke="#e2e8f0"/>`).join('')}
   ${[[0,100],[6,62],[12,24],[24,5]].map(([h,f],k)=>`<rect x="${80+k*78}" y="${150-f*1.2}" width="40" height="${f*1.2}" fill="none" stroke="#1d2a44" stroke-width="2"/><text x="${100+k*78}" y="166" font-size="12" text-anchor="middle" fill="#1d2a44">${h} h</text>`).join('')}
-  <path d="M100 34 L334 34" stroke="#c92a2a" stroke-width="3" stroke-dasharray="7 4"/>${[0,1,2,3].map(k=>`<circle cx="${100+k*78}" cy="34" r="4.5" fill="#c92a2a"/>`).join('')}
+  <path d="M100 30 L334 30" stroke="#c92a2a" stroke-width="3" stroke-dasharray="7 4"/>${[0,1,2,3].map(k=>`<circle cx="${100+k*78}" cy="30" r="4.5" fill="#c92a2a"/>`).join('')}
   <text x="217" y="186" font-size="12" text-anchor="middle" fill="#1d2a44">Time after the toxin</text>
   <rect x="62" y="3" width="12" height="10" fill="none" stroke="#1d2a44" stroke-width="2"/><text x="78" y="12" font-size="11" fill="#1d2a44">muscle force</text><path d="M170 8 L192 8" stroke="#c92a2a" stroke-width="3" stroke-dasharray="7 4"/><text x="196" y="12" font-size="11" fill="#1d2a44">APs reaching the terminal</text>`);
 const tr=(pts)=>pts.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' ');
@@ -803,7 +811,7 @@ function traceRow(y,spikes,ipsp){const base=y,thr=y-22;let d=`M50 ${base}`,x=50;
 const FIG_TET=SV(400,220,'Two voltage traces from a motor neuron hillock. Normal: EPSPs and IPSPs mixed, 1 AP. With tetanus toxin: no IPSPs, 6 APs in the same time',
  `<text x="10" y="22" font-size="13" font-weight="700" fill="#1d2a44">Normal</text>${traceRow(90,[6],[1,3,5,8,10])}<text x="388" y="66" font-size="11" text-anchor="end" fill="#c92a2a">threshold</text>
   <text x="10" y="128" font-size="13" font-weight="700" fill="#1d2a44">With tetanus toxin</text>${traceRow(196,[1,3,5,7,9,11],[])}
-  <text x="217" y="216" font-size="11" text-anchor="middle" fill="#4a5568">Same 2 seconds, same excitatory input. Up-bumps = EPSPs, down-dips = IPSPs, tall spikes = APs.</text>`);
+  <text x="217" y="216" font-size="11" text-anchor="middle" fill="#4a5568">Same input, same 2 s. Bumps = EPSPs, dips = IPSPs, spikes = APs.</text>`);
 const FIG_MS=SV(400,200,'Graph of the signal recorded at the back of the brain after a flash: the healthy trace peaks at 100 milliseconds, the MS trace peaks later, at 125 milliseconds, and is smaller',
  `<path d="M50 20 L50 160 L385 160" stroke="#4a5568" stroke-width="1.5" fill="none"/>${[0,50,100,150,200].map(t=>`<text x="${50+t*1.6}" y="176" font-size="11" text-anchor="middle" fill="#4a5568">${t}</text>`).join('')}
   <text x="217" y="194" font-size="12" text-anchor="middle" fill="#1d2a44">Time after the flash (ms)</text><text x="16" y="90" font-size="12" text-anchor="middle" fill="#1d2a44" transform="rotate(-90 16 90)">Signal at the brain</text>
@@ -818,7 +826,7 @@ const FIG_ACHE=SV(400,190,'Graph of ACh in the synaptic cleft after one AP: norm
 const MYST=`<table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;color:#1d2a44" aria-label="Measurements for each toxin">
   <tr style="text-align:left"><th style="padding:4px;border-bottom:2px solid #1d2a44">Measured</th><th style="padding:4px;border-bottom:2px solid #1d2a44">Toxin A</th><th style="padding:4px;border-bottom:2px solid #1d2a44">Toxin B</th><th style="padding:4px;border-bottom:2px solid #1d2a44">Toxin C</th><th style="padding:4px;border-bottom:2px solid #1d2a44;color:#5a6680">Botulinum (known)</th></tr>
   ${[['AP travels along the axon','No','Yes','Yes','Yes'],['Ca²⁺ enters the terminal','No','Yes','Yes','Yes'],['ACh in the cleft','None','Normal','Floods out, even with no AP','None'],['EPSP in the muscle','None','None','Constant','None'],['Muscle','Limp','Limp','Cramps, then weak','Limp']].map(r=>`<tr>${r.map((c,k)=>`<td style="padding:4px;border-bottom:1px solid #d6dde6;${k===0?'font-weight:700':''}${k===4?';color:#5a6680':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
-const HOT=[{k:'axon',x:10,y:62,w:150,h:46,t:'Na⁺ channels along the axon'},{k:'ca',x:176,y:118,w:96,h:40,t:'Ca²⁺ channels'},{k:'ves',x:196,y:40,w:110,h:48,t:'Vesicles (exocytosis)'},{k:'ache',x:300,y:118,w:96,h:40,t:'AChE in the cleft'},{k:'rec',x:206,y:154,w:186,h:46,t:'ACh receptors on the muscle'}];
+const HOT=[{k:'axon',x:10,y:62,w:150,h:46,t:'Na⁺ channels along the axon'},{k:'ca',x:196,y:118,w:34,h:28,t:'Ca²⁺ channels'},{k:'ves',x:214,y:38,w:90,h:74,t:'Vesicles (exocytosis)'},{k:'ache',x:308,y:124,w:84,h:28,t:'AChE in the cleft'},{k:'rec',x:206,y:154,w:186,h:46,t:'ACh receptors on the muscle'}];
 function tapSVG(st,ans){const cls=k=>st?(k===ans?'right':k===st.pick?'wrong':''):'';
   return `<svg viewBox="0 0 400 230" role="img" aria-label="Diagram of a motor neuron axon, its axon terminal, the synaptic cleft and a muscle cell, with five parts you can tap" font-family="Atkinson Hyperlegible,sans-serif">
   <rect width="400" height="230" fill="#f2f7fc"/>
@@ -830,7 +838,7 @@ function tapSVG(st,ans){const cls=k=>st?(k===ans?'right':k===st.pick?'wrong':'')
   ${[320,350,374].map(x=>`<path d="M${x} 146 a8 8 0 1 1 0.1 0 l-8 -2z" fill="#fd7e14"/>`).join('')}
   <rect x="150" y="168" width="250" height="62" fill="#fbe3e3" stroke="#c92a2a" stroke-width="2.5"/>${[236,268,300,332,364].map(x=>`<rect x="${x-8}" y="162" width="6" height="14" fill="#94d82d"/><rect x="${x+2}" y="162" width="6" height="14" fill="#94d82d"/>`).join('')}
   <text x="160" y="222" font-size="11" fill="#7a1f1f">muscle cell</text><text x="60" y="124" font-size="11" fill="#5a6680">motor neuron axon</text>
-  ${HOT.map(h=>`<g class="hs ${cls(h.k)}${st?' done':''}" data-k="${h.k}" role="button" tabindex="0" aria-label="${h.t}"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="8"/><text x="${h.x+h.w/2}" y="${h.k==='rec'?h.y+h.h-6:h.k==='axon'?h.y-6:h.y-4}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d2a44" style="pointer-events:none">${h.t}</text></g>`).join('')}</svg>`;}
+  ${HOT.map(h=>`<g class="hs ${cls(h.k)}${st?' done':''}" data-k="${h.k}" role="button" tabindex="0" aria-label="${h.t}"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="8"/><text x="${h.k==='ca'?h.x-4:h.x+h.w/2}" y="${h.k==='rec'?h.y+h.h-6:h.k==='ca'?h.y+h.h/2+4:h.y-5}" font-size="11.5" font-weight="700" text-anchor="${h.k==='ca'?'end':'middle'}" fill="#1d2a44" style="pointer-events:none">${h.t}</text></g>`).join('')}</svg>`;}
 const RACE_D=1.5,RACE_V=[20,1];
 const RACE_SVG=`<svg viewBox="0 0 400 210" role="img" aria-label="Path from the toe, up the leg and spinal cord, to the brain, about 1.5 meters" font-family="Atkinson Hyperlegible,sans-serif"><rect width="400" height="210" fill="#fff"/>
   <path id="rpath" d="M40 190 L120 190 C150 190 160 170 170 140 L200 60 C206 40 220 30 250 26 L330 22" stroke="#d6dde6" stroke-width="12" fill="none" stroke-linecap="round"/>
