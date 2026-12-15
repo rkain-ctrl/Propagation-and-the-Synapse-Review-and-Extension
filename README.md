@@ -4,6 +4,8 @@ An interactive, animated review of action potential propagation, the synapse, an
 
 The whole tool is one self-contained file, `index.html`. It needs nothing installed and has no accounts or logins.
 
+- **Summation** runs about 2.7× slower than real speed. A running sum box at the axon hillock shows each input being added (−70 + 8 E1 − 8 I1 … = V mV, above or below −55), and the graph marks when each input fires along with a moving time cursor.
+
 ## What's in it
 
 | Tab | What students do |

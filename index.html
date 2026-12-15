@@ -259,6 +259,7 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
 @media (max-height:820px) and (min-width:901px){.cap{height:clamp(140px,22vh,168px)!important}}
 #sandbar .sandbtns{margin-top:0}
 .en{height:clamp(100px,17vh,150px)!important}
+.scU .en{height:clamp(110px,19vh,170px)!important}
 #themebar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;pointer-events:none;white-space:nowrap}
 #themebar span.t{font:800 13px/1 Archivo,sans-serif;letter-spacing:.06em;padding:7px 12px;border-radius:999px;border:2px solid var(--c);color:var(--c);background:var(--bg);opacity:.45;transition:all .3s}
 #themebar span.t.on{opacity:1;background:var(--c);color:#fff;transform:scale(1.12);box-shadow:0 3px 10px rgba(18,32,58,.22)}
@@ -743,7 +744,7 @@ function drawElectrical(G,q,t,vT){const {mid,bw,top}=G,yb=H*.5,yp=H*.54,ink=css(
    SCENE 3: SUMMATION AT THE AXON HILLOCK
    ===================================================================== */
 const SYN={E1:{a:7.8,c:'#1f8a4c'},E2:{a:7.8,c:'#1f8a4c'},E3:{a:7.8,c:'#1f8a4c'},I1:{a:-8,c:'#c92a2a'}};
-const DEL=.3,TAU=.22,APD=.45;
+const TS=2.7,DEL=.3*TS,TAU=.22*TS,APD=.45*TS; /* slowed down so students can watch each potential travel, peak and fade */
 function ugeo(){const sx=W*.58,sy=H*.48,r=cl(Math.min(H*.16,W*.1),34,80),hx=sx+r+W*.07;
   return{sx,sy,r,hx,K:{E1:[W*.09,H*.15],E2:[W*.05,H*.5],E3:[W*.11,H*.85],I1:[sx-r*.15,Math.min(H-24,sy+r+H*.2)]},
     E:{E1:[sx-r*.8,sy-r*.6],E2:[sx-r,sy],E3:[sx-r*.8,sy+r*.6],I1:[sx-r*.15,sy+r*.99]}};}
@@ -754,21 +755,21 @@ function simTrace(ev,tEnd){const dt=.005,out=[],ap=[];let tA=-9,cut=-9;
   for(let t=0;t<=tEnd+1e-9;t+=dt){let v=-70;if(t-tA<APD)v=apV((t-tA)/APD);else{for(const e of ev)if(e.t>cut)v+=SYN[e.s].a*alpha(t-e.t-DEL);if(v>=-55){tA=t;ap.push(t);cut=t;v=apV(0);}}out.push(v);}
   return{v:out,ap,dt};}
 const UCL=[
- {ph:'Overview',t:'Graded potentials vs. the AP',dur:6,ev:[],c:'Neuron B gets inputs from many synapses. Each one makes a graded potential: a small, local change that fades as it spreads.',link:'If they add up to −55 mV at the axon hillock, an AP fires.'},
- {ph:'One input',t:'One EPSP: not enough',dur:5,ev:[{s:'E1',t:1}],c:'E1 fires once. Its EPSP shrinks as it travels and lifts the hillock to only about −62 mV. No AP.',link:'One EPSP is usually not enough to reach threshold.'},
- {ph:'Summation',t:'Over time: quick EPSPs stack up',dur:6,ev:[{s:'E1',t:1},{s:'E1',t:1.2},{s:'E1',t:1.4}],c:'E1 fires three times, fast. Each EPSP arrives before the last one fades, so they stack up. The third reaches −55 mV: AP!',link:'Temporal summation: adding up over time.'},
- {ph:'Summation',t:'From several synapses: EPSPs add together',dur:5,ev:[{s:'E1',t:1},{s:'E2',t:1}],c:'E1 and E2 fire at the same moment. Together, their EPSPs reach −55 mV: AP!',link:'Spatial summation: adding up from different places.'},
- {ph:'Inhibition',t:'One IPSP: farther from threshold',dur:5,ev:[{s:'I1',t:1}],c:'The inhibitory synapse I1 fires. Its IPSP drops the hillock to about −78 mV, farther from threshold.',link:'It would now take even more EPSPs to fire.'},
- {ph:'Inhibition',t:'EPSPs + an IPSP: cancelled out',dur:6,ev:[{s:'E1',t:1},{s:'E2',t:1},{s:'I1',t:1}],c:'E1 and E2 fire together again, but this time I1 fires too. The IPSP cancels part of the EPSPs, so the hillock only reaches about −62 mV. No AP.',link:'Compare with step 4: same two EPSPs, different result.'},
- {ph:'Recap',t:'The hillock decides',dur:6,ev:[],c:'The axon hillock adds up every EPSP and IPSP. If the sum reaches −55 mV, an AP fires and travels down neuron B’s axon. If not, nothing is sent.',link:'EPSP + EPSP → AP. EPSP + EPSP + IPSP → no AP.'},
- {ph:'Your turn',t:'Your turn: fire the synapses',dur:1e9,ev:[],sand:true,c:'Tap a synapse (or a button below the graph) to fire it. Complete the three challenges. Each one ticks off when you do it.',link:''}];
+ {ph:'Overview',t:'Graded potentials vs. the AP',dur:7,ev:[],c:'Neuron B gets inputs from many synapses. Each one makes a graded potential: a small, local change that shrinks as it spreads and fades over time.',link:'The box under the hillock adds up every input. If the total reaches −55 mV, an AP fires.'},
+ {ph:'One input',t:'One EPSP: not enough',dur:7.5,ev:[{s:'E1',t:1.2}],c:'E1 fires once. Its EPSP shrinks as it travels to the hillock, raising it to only about −62 mV. Then it fades. No AP.',link:'Watch the box: −70 + 8 = −62 mV. That is below −55.'},
+ {ph:'Summation',t:'Over time: quick EPSPs stack up',dur:9.5,ev:[{s:'E1',t:1.2},{s:'E1',t:1.2+.2*TS},{s:'E1',t:1.2+.4*TS}],c:'E1 fires three times, close together. Each EPSP arrives before the last one has faded, so they stack up. Two get close; the third reaches −55 mV: AP!',link:'Temporal summation: adding up over time.'},
+ {ph:'Summation',t:'From several synapses: EPSPs add together',dur:8,ev:[{s:'E1',t:1.2},{s:'E2',t:1.2}],c:'E1 and E2 fire at the same moment. Their EPSPs reach the hillock together and add up: −70 + 8 + 8 ≈ −54 mV. That reaches −55 mV: AP!',link:'Spatial summation: adding up from different places.'},
+ {ph:'Inhibition',t:'One IPSP: farther from threshold',dur:7.5,ev:[{s:'I1',t:1.2}],c:'The inhibitory synapse I1 fires. Its IPSP lowers the hillock to about −78 mV, farther from threshold.',link:'It would now take even more EPSPs to reach −55 mV.'},
+ {ph:'Inhibition',t:'EPSPs + an IPSP: cancelled out',dur:8.5,ev:[{s:'E1',t:1.2},{s:'E2',t:1.2},{s:'I1',t:1.2}],c:'E1 and E2 fire together again, but so does I1. The box adds +8 + 8 − 8, so the hillock only reaches about −62 mV. No AP.',link:'Compare with step 4: the same two EPSPs, a different result.'},
+ {ph:'Recap',t:'The hillock decides',dur:6,ev:[],c:'The axon hillock adds up every EPSP and IPSP. If the total reaches −55 mV, an AP fires and travels down neuron B’s axon. If not, nothing is sent.',link:'EPSP + EPSP → AP. EPSP + EPSP + IPSP → no AP.'},
+ {ph:'Your turn',t:'Your turn: fire the synapses',dur:1e9,ev:[],sand:true,c:'Tap a synapse (or a button below the graph) to fire it, and watch the box add it up. Complete the three challenges; each ticks off when you do it.',link:''}];
 const UTR={};function uTrace(i){if(!UTR[i])UTR[i]=simTrace(UCL[i].ev,UCL[i].dur);return UTR[i];}
 /* sandbox: real-time version of the same rules */
 const SB={t:0,ev:[],hist:[],tA:-9,cut:-9,aps:0,last:null,ch:[false,false,false]};
-function sbStep(dt){const n=Math.max(1,Math.round(dt/.005)),d=dt/n;for(let k=0;k<n;k++){SB.t+=d;let v=-70;if(SB.t-SB.tA<APD)v=apV((SB.t-SB.tA)/APD);else{for(const e of SB.ev)if(e.t>SB.cut)v+=SYN[e.s].a*alpha(SB.t-e.t-DEL);if(v>=-55){const used=new Set(SB.ev.filter(e=>e.t>SB.cut&&e.t>SB.t-1.6).map(e=>e.s)),has=k=>used.has(k);
+function sbStep(dt){const n=Math.max(1,Math.round(dt/.005)),d=dt/n;for(let k=0;k<n;k++){SB.t+=d;let v=-70;if(SB.t-SB.tA<APD)v=apV((SB.t-SB.tA)/APD);else{for(const e of SB.ev)if(e.t>SB.cut)v+=SYN[e.s].a*alpha(SB.t-e.t-DEL);if(v>=-55){const used=new Set(SB.ev.filter(e=>e.t>SB.cut&&e.t>SB.t-1.6*TS).map(e=>e.s)),has=k=>used.has(k);
       if(used.size===1&&has('E1'))SB.ch[0]=true;if(used.size===2&&has('E2')&&has('E3'))SB.ch[1]=true;if(has('I1'))SB.ch[2]=true;
       SB.tA=SB.t;SB.cut=SB.t;SB.aps++;v=apV(0);}}SB.last=v;}
-  SB.hist.push([SB.t,SB.last]);while(SB.hist.length&&SB.hist[0][0]<SB.t-7)SB.hist.shift();SB.ev=SB.ev.filter(e=>e.t>SB.t-3);}
+  SB.hist.push([SB.t,SB.last]);while(SB.hist.length&&SB.hist[0][0]<SB.t-13)SB.hist.shift();SB.ev=SB.ev.filter(e=>e.t>SB.t-3*TS);}
 function sbFire(s){SB.ev.push({s,t:SB.t});}
 function uNow(i,q){if(UCL[i].sand)return{t:SB.t,v:SB.last==null?-70:SB.last,ev:SB.ev,tA:SB.tA};const tr=uTrace(i),t=q*UCL[i].dur,k=Math.min(tr.v.length-1,Math.round(t/tr.dt));const tA=tr.ap.filter(a=>a<=t).pop();return{t,v:tr.v[k],ev:UCL[i].ev,tA:tA==null?-9:tA,aps:tr.ap.filter(a=>a<=t).length};}
 function drawSum(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const G=ugeo(),{sx,sy,r,hx}=G,N=uNow(i,q),ink=css('--ink');
@@ -786,26 +787,42 @@ function drawSum(i,q,t){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);c
   cx.fillStyle=vCol(N.v,.35);cx.beginPath();cx.arc(sx,sy,r-2,0,7);cx.fill();
   cx.fillStyle=rgrad(cx,sx-3,sy-3,r*.3,'#6fa863');cx.beginPath();cx.arc(sx-3,sy-3,r*.3,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(sx-6,sy-7,r*.09,0,7);cx.fill();
   /* synapse terminals */
-  for(const k of ['E1','E2','E3','I1']){const p=G.K[k],col=SYN[k].c,fired=N.ev.filter(e=>e.s===k&&N.t-e.t>=0&&N.t-e.t<.25).length;const kr=cl(r*.33,15,24);shadow(cx,true,8,2);cx.fillStyle=rgrad(cx,p[0],p[1],kr,k==='I1'?'#ffd6d6':'#d6f5dc');cx.strokeStyle=col;cx.lineWidth=fired?5:2.5;cx.beginPath();cx.arc(p[0],p[1],kr,0,7);cx.fill();shadow(cx,false);cx.stroke();
+  for(const k of ['E1','E2','E3','I1']){const p=G.K[k],col=SYN[k].c,fired=N.ev.filter(e=>e.s===k&&N.t-e.t>=0&&N.t-e.t<.6).length;const kr=cl(r*.33,15,24);shadow(cx,true,8,2);cx.fillStyle=rgrad(cx,p[0],p[1],kr,k==='I1'?'#ffd6d6':'#d6f5dc');cx.strokeStyle=col;cx.lineWidth=fired?5:2.5;cx.beginPath();cx.arc(p[0],p[1],kr,0,7);cx.fill();shadow(cx,false);cx.stroke();
     label(cx,k,p[0],p[1]+1,'center',col,null,13,800);}
   /* travelling graded potentials */
   for(const e of N.ev){const s=(N.t-e.t)/DEL;if(s<0||s>1.15)continue;const p=dPt(G,e.s,Math.min(s,1)),col=SYN[e.s].c,rad=mix(16,7,Math.min(s,1)),a=mix(.95,.4,Math.min(s,1))*(s>1?1-(s-1)/.15:1);
     cx.save();cx.globalAlpha=a;const gr=cx.createRadialGradient(p[0],p[1],1,p[0],p[1],rad*1.6);gr.addColorStop(0,col);gr.addColorStop(1,rgba(col.startsWith('#')?hexRgb(col):col,0));cx.fillStyle=gr;cx.beginPath();cx.arc(p[0],p[1],rad*1.6,0,7);cx.fill();cx.restore();}
   /* AP down the axon */
-  const sa=N.t-N.tA;if(sa>=0&&sa<.9){const x=mix(hx,W+30,sa/.9);const gr=cx.createRadialGradient(x,sy,1,x,sy,26);gr.addColorStop(0,'rgba(255,70,60,.95)');gr.addColorStop(1,'rgba(255,70,60,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(x,sy,26,0,7);cx.fill();banner(cx,'AP fires! →',Math.min(W-60,hx+70),sy-36,'#c92a2a');}
-  label(cx,'axon hillock',hx-4,sy+r*.55+14,'center',ink,rgba(css('--bg'),.85),12,700);label(cx,`${Math.round(N.v)} mV`,hx-4,sy+r*.55+36,'center',N.v>=-55?'#c92a2a':ink,rgba(css('--bg'),.85),13,800);
+  const sa=N.t-N.tA,AT=1.8;if(sa>=0&&sa<AT){const x=mix(hx,W+30,sa/AT);const gr=cx.createRadialGradient(x,sy,1,x,sy,26);gr.addColorStop(0,'rgba(255,70,60,.95)');gr.addColorStop(1,'rgba(255,70,60,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(x,sy,26,0,7);cx.fill();banner(cx,'AP fires! →',Math.min(W-60,hx+70),sy-44,'#c92a2a');}
+  label(cx,'axon hillock',hx-2,sy-22,'center',ink,rgba(css('--bg'),.85),12,700);sumBox(G,N);
+  {const fe=N.ev[0];if(fe&&(i===1||i===4)){const s0=(N.t-fe.t)/DEL;if(s0>.05&&s0<1){const p=dPt(G,fe.s,s0);callout(cx,fe.s==='I1'?'IPSP shrinks as it travels':'EPSP shrinks as it travels',p[0]+(fe.s==='I1'?-80:90),p[1]-(fe.s==='I1'?40:30),p[0],p[1],SYN[fe.s].c,12);}}}
   label(cx,'neuron B',sx,sy-r-12,'center',css('--soft'),null,12,700);
   if(i===0||i===7){label(cx,'excitatory → EPSPs',G.K.E1[0]+28,G.K.E1[1]-4,'left','#1f8a4c',rgba(css('--bg'),.85),12,700);label(cx,'inhibitory → IPSPs',G.K.I1[0]-28,G.K.I1[1],'right','#c92a2a',rgba(css('--bg'),.85),12,700);}
   if(i===6){banner(cx,'EPSP + EPSP → AP',W*.3,H*.36,'#1f8a4c');banner(cx,'EPSP + EPSP + IPSP → no AP',W*.3,H*.64,'#c92a2a');}}
+/* the running total at the axon hillock: rest + each input that is still there = voltage */
+function sumBox(G,N){const {sx,sy,r}=G,x0=sx+r+10,w=Math.min(W-x0-8,260),y0=sy+22,inAP=N.tA>-9&&N.t-N.tA<APD;
+  const cut=N.tA>-9&&N.t>=N.tA?N.tA:-9,agg={};for(const e of N.ev){if(e.t<=cut)continue;const c=SYN[e.s].a*alpha(N.t-e.t-DEL);if(Math.abs(c)>=.5)agg[e.s]=(agg[e.s]||0)+c;}
+  const h=76;cx.save();shadow(cx,true,10,3);cx.fillStyle=rgba(css('--bg'),.97);cx.beginPath();cx.roundRect(x0,y0,w,h,12);cx.fill();shadow(cx,false);cx.strokeStyle=css('--line');cx.lineWidth=1.5;cx.stroke();cx.restore();tbox(cx,x0,y0,x0+w,y0+h,'[sum box]');
+  label(cx,'The axon hillock adds it up:',x0+10,y0+12,'left',css('--soft'),null,11,800);
+  let x=x0+10;const y1=y0+33;label(cx,'−70',x,y1,'left',css('--ink'),null,13,800);x+=29;
+  if(inAP)label(cx,'AP in progress',x+2,y1,'left','#c92a2a',null,12,800);
+  else if(!Object.keys(agg).length)label(cx,'(no inputs yet)',x+2,y1,'left',css('--soft'),null,11,700);
+  else{const ks=Object.keys(agg),sz=ks.length>3?10:12;for(const k of ks){const c=agg[k],t=`${c>=0?'+':'−'}${Math.abs(c).toFixed(0)} ${k}`;cx.font=`800 ${sz}px ${FONT}`;const tw=cx.measureText(t).width+12;label(cx,t,x+2,y1,'left','#fff',SYN[k].c,sz,800);x+=tw+4;}}
+  const v=N.v,ok=v>=-55||inAP;label(cx,`= ${Math.round(v)} mV`,x0+10,y0+57,'left',ok?'#c92a2a':css('--ink'),null,17,800);
+  label(cx,ok?'reached −55: AP!':'below −55: no AP',x0+w-10,y0+57,'right',ok?'#c92a2a':'#5b6472',null,12,800);}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return `rgb(${n>>16},${(n>>8)&255},${n&255})`;}
 function drawEnU(i,q){ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,EW,EH);const x0=46,x1=EW-10,y0=8,y1=EH-14,yb=mix(y1,y0,.8),vy=v=>v<=-45?mix(y1,yb,(v+85)/40):mix(yb,y0,cl((v+45)/80)),soft=css('--soft');
-  let T0,T1,pts=[],evs;if(UCL[i].sand){T1=Math.max(6,SB.t);T0=T1-6;pts=SB.hist;evs=SB.ev;}else{const tr=uTrace(i),tn=q*UCL[i].dur;T0=0;T1=Math.min(UCL[i].dur,6);evs=UCL[i].ev.filter(e=>e.t<=tn);for(let k=0;k*tr.dt<=tn&&k<tr.v.length;k+=2)pts.push([k*tr.dt,tr.v[k]]);}
+  let T0,T1,pts=[],evs,tn;if(UCL[i].sand){T1=Math.max(12,SB.t);T0=T1-12;pts=SB.hist;evs=SB.ev;tn=SB.t;}else{const tr=uTrace(i);tn=q*UCL[i].dur;T0=0;T1=UCL[i].dur;evs=UCL[i].ev.filter(e=>e.t<=tn);for(let k=0;k*tr.dt<=tn&&k<tr.v.length;k+=2)pts.push([k*tr.dt,tr.v[k]]);}
   const tx=t=>mix(x0,x1,(t-T0)/(T1-T0));
   ex.font=`700 11px ${FONT}`;ex.textBaseline='middle';
   for(const [v,s,col,dash] of [[-55,'−55 threshold','#c92a2a',[5,4]],[-70,'−70 rest',soft,[2,3]],[30,'+30',soft,[2,3]]]){ex.strokeStyle=col;ex.setLineDash(dash);ex.lineWidth=1.2;ex.beginPath();ex.moveTo(x0,vy(v));ex.lineTo(x1,vy(v));ex.stroke();ex.fillStyle=col;ex.textAlign='left';if(v<0)ex.fillText(s,x1-ex.measureText(s).width-2,vy(v)-7);ex.textAlign='right';ex.fillText(s.split(' ')[0],x0-5,vy(v));}ex.setLineDash([]);
-  {const tt='voltage at the axon hillock (mV)';ex.font=`700 11px ${FONT}`;const tw=ex.measureText(tt).width;ex.fillStyle=css('--panel');ex.fillRect(x0+4,y0-2,tw+8,15);ex.textAlign='left';ex.fillStyle=soft;ex.fillText(tt,x0+8,y0+6);}
-  {const seen={};for(const e of evs){if(e.t<T0)continue;const k=Math.round(e.t*50),n=seen[k]=(seen[k]||0)+1;ex.fillStyle=SYN[e.s].c;ex.fillRect(tx(e.t)-1+(n-1)*5,y1,3,8);}}
+  {const tt='voltage at the axon hillock (mV)';ex.font=`700 11px ${FONT}`;const tw=ex.measureText(tt).width;ex.fillStyle=css('--panel');ex.fillRect(x1-tw-12,y0-2,tw+8,15);ex.textAlign='left';ex.fillStyle=soft;ex.fillText(tt,x1-tw-8,y0+6);}
+  {const vis=evs.filter(e=>e.t>=T0).sort((a,b)=>a.t-b.t),groups=[];for(const e of vis){const g=groups[groups.length-1];if(g&&e.t-g.t1<1.6*TS&&(Math.abs(e.t-g.t1)<.05||g.s.every(x=>x===e.s)&&g.s[0]===e.s)){g.s.push(e.s);g.t1=e.t;g.same=g.same&&Math.abs(e.t-g.t0)<.05;}else groups.push({t0:e.t,t1:e.t,s:[e.s],same:true});
+      ex.fillStyle=SYN[e.s].c;ex.fillRect(tx(e.t)-1,y1-2,3,10);}
+    ex.font=`800 10px ${FONT}`;ex.textAlign='left';ex.textBaseline='middle';for(const g of groups){const u=[...new Set(g.s)],t=u.length>1?u.join(' + ')+' fire':g.s.length>1?`${u[0]} fires ×${g.s.length}`:`${u[0]} fires`;ex.fillStyle=SYN[u[0]].c;ex.fillText(t,tx(g.t1)+5,y1+3);}}
+  if(!UCL[i].sand||true){const X=tx(Math.min(tn,T1));ex.strokeStyle=rgba(css('--ink'),.35);ex.setLineDash([3,3]);ex.lineWidth=1;ex.beginPath();ex.moveTo(X,y0+14);ex.lineTo(X,y1);ex.stroke();ex.setLineDash([]);}
   ex.strokeStyle='#c92a2a';ex.lineWidth=2.4;ex.beginPath();let st=false;for(const [t,v] of pts){if(t<T0)continue;const X=tx(t),Y=vy(v);st?ex.lineTo(X,Y):ex.moveTo(X,Y);st=true;}ex.stroke();
+  {let pv=-70,pt=0;for(const [t,v] of pts){if(t>=T0&&v>=29&&pv<29){ex.fillStyle='#c92a2a';ex.font=`800 11px ${FONT}`;ex.textAlign='left';ex.textBaseline='middle';ex.fillText('AP fires',tx(t)+6,vy(24));}pv=v;}}
   if(!UCL[i].sand&&UCL[i].ev.length&&!uTrace(i).ap.length&&pts.length){let pk=pts[0];for(const p of pts)if(Math.abs(p[1]+70)>Math.abs(pk[1]+70))pk=p;const last=pts[pts.length-1];if(last[0]>pk[0]+.15&&Math.abs(pk[1]+70)>2){const up=pk[1]>-70;ex.fillStyle=up?'#1f8a4c':'#c92a2a';ex.font=`800 12px ${FONT}`;ex.textAlign='left';ex.fillText(`peak ${Math.round(pk[1])} mV${up?': below threshold':''}`,tx(pk[0])+14,up?vy(-55)-9:vy(pk[1])+10);}}}
 
 /* =====================================================================
@@ -1060,7 +1077,7 @@ function buildSteps(){const S=steps();let html='',cur=null;S.forEach((s,j)=>{con
   $('try').innerHTML=TRY[scene].map(s=>`<li>${s}</li>`).join('');
   $('key').innerHTML=KEY[scene].map(([svg,s])=>`<svg viewBox="0 0 52 36">${svg}</svg><span>${s}</span>`).join('');
   $('lim').textContent=LIM[scene];
-  $('enw').hidden=scene==='Y';fig.classList.toggle('solo',scene==='Y');prevDone={};lastSide='';requestAnimationFrame(size);}
+  $('enw').hidden=scene==='Y';fig.classList.toggle('solo',scene==='Y');document.body.classList.toggle('scU',scene==='U');prevDone={};lastSide='';requestAnimationFrame(size);}
 function spoken(t){return t.replace(/Na⁺\/K⁺/g,'sodium potassium').replace(/Na⁺/g,'sodium').replace(/K⁺/g,'potassium').replace(/Ca²⁺/g,'calcium').replace(/Cl⁻/g,'chloride').replace(/AChE/g,'A C H E').replace(/ACh/g,'A C H').replace(/\bNTs\b/g,'neurotransmitters').replace(/\bNT\b/g,'neurotransmitter').replace(/\bAPs\b/g,'action potentials').replace(/\bAP\b/g,'action potential').replace(/EPSPs?/g,m=>m.endsWith('s')?'E P S Ps':'E P S P').replace(/IPSPs?/g,m=>m.endsWith('s')?'I P S Ps':'I P S P').replace(/−(\d+) mV/g,'negative $1 millivolts').replace(/\+(\d+) mV/g,'positive $1 millivolts').replace(/(\d+) mV/g,'$1 millivolts').replace(/m\/s/g,'meters per second').replace(/→/g,' to ').replace(/−/g,' minus ');}
 function speak(){try{if(!('speechSynthesis' in window))return;const s=steps()[idx];const u=new SpeechSynthesisUtterance(spoken(s.t+'. '+s.c+(s.link?' '+s.link:'')));u.rate=0.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const CHAL=['1. Fire it with only E1','2. Fire it with only E2 + E3','3. Fire it even though I1 fired'];
@@ -1071,7 +1088,7 @@ function stepUI(){const S=steps(),s=S[idx];
   $('sandbar').hidden=!s.sand;
   {const tb=$('themebar');tb.hidden=scene!=='Y';if(scene==='Y'){const cur=yTheme(idx),T=[['rel','RELEASE','#ae3ec9'],['act','ACTION','#2b8a3e'],['rem','REMOVAL','#e8590c']];
     tb.innerHTML=idx===1?'<em>Electrical synapse: ions flow straight through, so no release, action or removal of NT</em>':T.map(([k,n,c],j)=>`<span class="t ${cur===k?'on':cur==='all'?'lit':''}" style="--c:${c}">${j+1} ${n}</span>`).join('<i>→</i>');}}
-  if(s.sand){$('lnk').innerHTML='';$('sandbar').innerHTML=sandHTML();$('sandbar').querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.s;playing=true;if(k==='E1x3'){sbFire('E1');setTimeout(()=>sbFire('E1'),200/rate);setTimeout(()=>sbFire('E1'),400/rate);}else sbFire(k);}));}
+  if(s.sand){$('lnk').innerHTML='';$('sandbar').innerHTML=sandHTML();$('sandbar').querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.s;playing=true;if(k==='E1x3'){sbFire('E1');setTimeout(()=>sbFire('E1'),200*TS/rate);setTimeout(()=>sbFire('E1'),400*TS/rate);}else sbFire(k);}));}
   else $('lnk').innerHTML=s.link?esc(s.link):'';
   $('steps').querySelectorAll('.st').forEach((b,j)=>{b.classList.toggle('on',j===idx);b.classList.toggle('done',j<idx);b.setAttribute('aria-current',j===idx?'step':'false');});
   $('back').disabled=idx===0;$('next').disabled=idx===S.length-1;mapUI();
